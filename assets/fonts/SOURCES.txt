@@ -1,0 +1,11 @@
+Upstream web CSS: https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap
+
+Filename  SHA-256  source
+dmsans-v17-3bfe4586.woff2  a5d38fe99f930275684999b462c7123faa063d9e44e73b4b241723d884aa0f49  https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu6-K6h9Q.woff2
+dmsans-v17-713ca32c.woff2  9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543  https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu0-K4.woff2
+dmserifdisplay-v17-bcffbe58.woff2  e026521e59b7b3e5d3257cc76069916111683b97c24e75f0c7a9f07621aa9460  https://fonts.gstatic.com/s/dmserifdisplay/v17/-nFhOHM81r4j6k0gjAW3mujVU2B2G_VB3vD212k.woff2
+dmserifdisplay-v17-b867c8dc.woff2  ed8b291611e32fa2d2900488dd48fc95faf0957b2ef7ddf1527e8d21dd9cf2df  https://fonts.gstatic.com/s/dmserifdisplay/v17/-nFhOHM81r4j6k0gjAW3mujVU2B2G_VB0PD2.woff2
+dmserifdisplay-v17-1c85e676.woff2  3af47815d6183efcee27a5717970acfe31153365e9b842e62d30c04e86c0613a  https://fonts.gstatic.com/s/dmserifdisplay/v17/-nFnOHM81r4j6k0gjAW3mujVU2B2G_5x0ujy.woff2
+dmserifdisplay-v17-3f5fbefc.woff2  fdf61e20fd2c0108e0ea28da4daca0035205b4b7fc031a3974b865b704de160a  https://fonts.gstatic.com/s/dmserifdisplay/v17/-nFnOHM81r4j6k0gjAW3mujVU2B2G_Bx0g.woff2
+dm-sans-LICENSE.txt  9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1  https://raw.githubusercontent.com/google/fonts/main/ofl/dmsans/OFL.txt
+dm-serif-display-LICENSE.txt  a3e5cdd67d4571dd0a24fcc968de0efde7ae97ef752daf0906e4767619dd7231  https://raw.githubusercontent.com/google/fonts/main/ofl/dmserifdisplay/OFL.txt
