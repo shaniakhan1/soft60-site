@@ -1,0 +1,39 @@
+name: Render Soft60 original audio Reel
+on:
+  push:
+    branches: [social-reel-media]
+    paths:
+      - '.github/workflows/render-soft60-reel.yml'
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: social-reel-media
+          fetch-depth: 1
+      - name: Render genuine Soft60 meditation sample
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public-media
+          curl -fLsS --retry 2 --max-time 40 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/audio/private-suite/volume-one/i-am-not-available-for-chaos-v1.mp3' -o /tmp/soft60-original-voice.mp3
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 /tmp/soft60-original-voice.mp3
+          ffmpeg -hide_banner -loglevel error -y \
+            -f lavfi -i 'color=c=0x170F19:s=720x1280:r=30:d=18' \
+            -ss 0 -i /tmp/soft60-original-voice.mp3 \
+            -filter_complex "[1:a]asplit=2[audio][wave];[wave]showwaves=s=620x220:mode=line:colors=0xCDA86C:rate=30,format=rgba[wv];[0:v][wv]overlay=x=50:y=490,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='YOU DO NOT HAVE TO ANSWER YET':fontcolor=0xF5EADC:fontsize=31:x=(w-text_w)/2:y=320,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='I AM NOT AVAILABLE FOR CHAOS':fontcolor=0xCDA86C:fontsize=25:x=(w-text_w)/2:y=825,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='THE PRIVATE SUITE  /  SOFT60':fontcolor=0xF5EADC:fontsize=23:x=(w-text_w)/2:y=980,format=yuv420p[v]" \
+            -map '[v]' -map '[audio]' -t 18 \
+            -c:v libx264 -preset veryfast -crf 24 -pix_fmt yuv420p -r 30 \
+            -c:a aac -b:a 128k -movflags +faststart public-media/soft60-original-chaos-voice-reel.mp4
+          test -s public-media/soft60-original-chaos-voice-reel.mp4
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 public-media/soft60-original-chaos-voice-reel.mp4
+      - name: Publish original audio Reel file on GitHub public CDN
+        run: |
+          git config user.name 'Soft60 Media Automation'
+          git config user.email 'actions@users.noreply.github.com'
+          git add public-media/soft60-original-chaos-voice-reel.mp4
+          git commit -m 'media: add genuine Soft60 meditation sample' || exit 0
+          git push origin HEAD:social-reel-media
