@@ -14,6 +14,10 @@ jobs:
         with:
           ref: social-reel-media
           fetch-depth: 1
+      - name: Install ffmpeg and fonts on standard free runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
       - name: Render genuine Soft60 meditation sample
         shell: bash
         run: |
