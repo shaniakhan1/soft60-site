@@ -1,4 +1,4 @@
-name: Render Soft60 Saturday money receipts carousel
+name: Render Soft60 evening closing ritual
 on:
   push:
     branches: [social-reel-media]
@@ -14,101 +14,72 @@ jobs:
         with:
           ref: social-reel-media
           fetch-depth: 1
-      - name: Render original four-page Money Practice editorial
+      - name: Render and check original editorial ritual card
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p public-media
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          cat >/tmp/soft60-money-receipts.py <<'PY'
+          cat > /tmp/soft60-closing-ritual.py <<'PY'
           from PIL import Image, ImageDraw, ImageFont
           import math, os
           W,H=1080,1350
-          ink='#222B28'; paper='#F3E9D9'; brass='#CDAF77'; pale='#D9C9AA'; green='#193E35'; muted='#ADBEAD'
+          im=Image.new('RGB',(W,H),'#101C30')
+          p=im.load()
+          for y in range(H):
+            for x in range(W):
+              a=max(0,1-math.hypot((x-880)/1000,(y-200)/950))
+              b=(1-y/H)*0.35
+              p[x,y]=(int(14+17*a+9*b),int(23+22*a+10*b),int(41+37*a+10*b))
+          d=ImageDraw.Draw(im)
+          ivory='#F4F0E9'; silver='#BFC9D6'; gold='#DABF89'; dim='#8397AC'
           serif='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
           sans='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
           bold='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
-          mono='/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'
-          def f(p,n): return ImageFont.truetype(p,n)
-          def text(d,x,y,s,p,n,c,maxw=884):
-            ft=f(p,n)
+          def t(x,y,s,n,c=ivory,face=sans,maxw=900):
+            ft=ImageFont.truetype(face,n)
             while d.textlength(s,font=ft)>maxw and n>18:
-              n-=1;ft=f(p,n)
+              n-=1;ft=ImageFont.truetype(face,n)
             assert d.textlength(s,font=ft)<=maxw
             d.text((x,y),s,font=ft,fill=c)
-            return n
-          def lines(d,x,y,ss,p,n,c,step,maxw=884):
-            for s in ss:
-              text(d,x,y,s,p,n,c,maxw);y+=step
-          def base(i,dark=True):
-            bg=green if dark else paper
-            im=Image.new('RGB',(W,H),bg)
-            d=ImageDraw.Draw(im)
-            fg=paper if dark else ink
-            ac=brass if dark else '#80663D'
-            text(d,82,74,'S O F T 6 0   /   M O N E Y   P R A C T I C E',sans,25,ac)
-            d.line((82,130,998,130),fill=ac,width=2)
-            d.line((82,1230,998,1230),fill=ac,width=2)
-            text(d,82,1250,'THE RICH GRANDMA MONEY EDIT',sans,22,ac)
-            text(d,917,1250,f'{i:02d}/04',mono,25,ac,maxw=95)
-            return im,d,fg,ac
-          def save(im,i):
-            path=f'public-media/soft60-money-receipts-dec05-pm-2026-{i:02d}.jpg'
-            im.save(path,'JPEG',quality=95,subsampling=0,optimize=True)
-            with Image.open(path) as check:
-              assert check.size==(W,H) and check.format=='JPEG'
-            assert os.path.getsize(path)<8_000_000
-          im,d,fg,ac=base(1)
-          text(d,82,201,'THE SATURDAY MONEY MOVE',bold,28,ac)
-          lines(d,80,280,['Before you try','to make more','money...'],serif,94,fg,125)
-          # graphic: paper receipt with a single strong action
-          d.rounded_rectangle((82,720,998,1120),radius=14,fill=paper)
-          for x in range(98,990,32): d.polygon([(x,1120),(x+16,1140),(x+32,1120)],fill=paper)
-          text(d,122,758,'PENDING / MONEY ALREADY YOURS',mono,25,green,maxw=820)
-          d.line((122,826,958,826),fill='#9C8D71',width=2)
-          lines(d,122,865,['Ask for what','you are owed.'],serif,67,ink,85,maxw=815)
-          text(d,122,1050,'ONE REQUEST. TODAY.',bold,26,green,maxw=800)
-          save(im,1)
-          im,d,fg,ac=base(2,False)
-          lines(d,82,220,['Open your inbox.','Look for one of these.'],serif,65,fg,88)
-          options=[('01','A return you never finished'),('02','An expense you never submitted'),('03','A payment you never followed up on'),('04','A credit or refund you never received')]
-          for j,(num,label) in enumerate(options):
-            y=460+j*148
-            d.line((82,y,998,y),fill='#C9BDA5',width=2)
-            text(d,82,y+39,num,mono,32,'#80663D')
-            text(d,180,y+31,label,sans,38,fg,maxw=818)
-          text(d,82,1102,'Pick ONE. Not another entire to-do list.',serif,38,green)
-          save(im,2)
-          im,d,fg,ac=base(3)
-          lines(d,82,217,['Borrow this','sentence.'],serif,83,fg,108)
-          d.rounded_rectangle((82,520,998,1000),radius=12,fill='#E6D6B8')
-          text(d,125,565,'THE FOLLOW-UP',bold,27,green,maxw=820)
-          lines(d,125,643,['Hi, I’m following up on','the outstanding payment.','Could you confirm the date','I should expect it?'],serif,47,ink,71,maxw=820)
-          text(d,82,1080,'No apology at the beginning.',serif,45,paper)
-          save(im,3)
-          im,d,fg,ac=base(4,False)
-          text(d,82,220,'YOUR RECEIPT',bold,30,'#80663D')
-          lines(d,82,290,['What did you','request today?'],serif,84,fg,110)
-          d.rectangle((82,600,998,775),outline='#80663D',width=3)
-          text(d,117,638,'$',serif,80,green)
-          d.line((200,719,955,719),fill='#80663D',width=2)
-          text(d,82,822,'Amount requested is not money received.',sans,30,fg)
-          lines(d,82,931,['This is Move 16 of 30','inside Money Practice.'],serif,49,green,66)
-          text(d,82,1126,'SOFT60  /  7-DAY TRIAL  /  LINK IN BIO',bold,29,green)
-          save(im,4)
+          # A restrained night-sky motif, entirely original and not an app mockup.
+          d.ellipse((853,79,993,219),outline=gold,width=2)
+          d.arc((872,99,974,200),25,305,fill=silver,width=2)
+          d.ellipse((919,145,927,153),fill=gold)
+          t(78,74,'S O F T 6 0   /   A F T E R   H O U R S',24,gold,maxw=750)
+          t(76,155,'The day is over.',76,ivory,serif,760)
+          t(76,255,'You are off duty.',76,ivory,serif,920)
+          t(80,374,'A 60-SECOND CLOSING RITUAL',26,gold,bold)
+          d.line((80,430,1000,430),fill=dim,width=2)
+          entries=[
+            ('01','Where is your body now?','Settled / still settling / heavy'),
+            ('02','What did you protect today?','Your peace, time, energy or a boundary.'),
+            ('03','What do you need more of tomorrow?','Space / rest / focus / courage / joy'),
+          ]
+          for i,(num,q,sub) in enumerate(entries):
+            y=474+i*203
+            t(80,y,num,29,gold,bold,maxw=72)
+            t(164,y-5,q,42,ivory,serif,maxw=832)
+            t(164,y+68,sub,30,silver,sans,maxw=832)
+            d.line((80,y+151,1000,y+151),fill=dim,width=1)
+          t(80,1120,'One word per question is enough.',37,ivory,serif)
+          t(80,1190,'No extra assignment. Close the day.',30,silver)
+          t(80,1270,'THE EVENING REFLECTION  /  SAVE FOR TONIGHT',23,gold,bold)
+          path='public-media/soft60-off-duty-ritual-dec05-evening-2026.jpg'
+          im.save(path,'JPEG',quality=95,subsampling=0,optimize=True)
+          with Image.open(path) as check:
+            assert check.size==(W,H) and check.format=='JPEG'
+          assert os.path.getsize(path)<8000000
           PY
-          python3 /tmp/soft60-money-receipts.py
-          ls -lh public-media/soft60-money-receipts-dec05-pm-2026-*.jpg
-      - name: Commit only original public carousel media and verify delivery
+          python3 /tmp/soft60-closing-ritual.py
+      - name: Commit only approved public editorial media and verify exact CDN bytes
         shell: bash
         run: |
           set -euo pipefail
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/soft60-money-receipts-dec05-pm-2026-*.jpg
-          git commit -m 'media: add Saturday money receipts carousel'
+          git add public-media/soft60-off-duty-ritual-dec05-evening-2026.jpg
+          git commit -m 'media: add Saturday off-duty closing ritual'
           git push origin HEAD:social-reel-media
-          for n in 01 02 03 04; do
-            curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -o "/tmp/check-$n.jpg" "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@social-reel-media/public-media/soft60-money-receipts-dec05-pm-2026-$n.jpg"
-            cmp "/tmp/check-$n.jpg" "public-media/soft60-money-receipts-dec05-pm-2026-$n.jpg"
-          done
+          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -o /tmp/soft60-check.jpg 'https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@social-reel-media/public-media/soft60-off-duty-ritual-dec05-evening-2026.jpg'
+          cmp /tmp/soft60-check.jpg public-media/soft60-off-duty-ritual-dec05-evening-2026.jpg
