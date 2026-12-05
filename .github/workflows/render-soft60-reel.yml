@@ -1,4 +1,4 @@
-name: Render Soft60 Saturday follow the light
+name: Render Soft60 Saturday money receipts carousel
 on:
   push:
     branches: [social-reel-media]
@@ -14,97 +14,101 @@ jobs:
         with:
           ref: social-reel-media
           fetch-depth: 1
-      - name: Install portable FFmpeg
-        run: npm install --no-save ffmpeg-static@5.2.0
-      - name: Render original moving-dot breathing practice with Soft60 tones
+      - name: Render original four-page Money Practice editorial
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p public-media
-          curl -fLsS --retry 2 --max-time 40 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/inhaleTone_71e52ebd.wav' -o /tmp/inhale.wav
-          curl -fLsS --retry 2 --max-time 40 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/exhaleTone_e68b4963.wav' -o /tmp/exhale.wav
-          FFMPEG=$(node -p "require('ffmpeg-static')")
-          cat > /tmp/soft60-light.py <<'PY'
-          import math, sys, subprocess
-          from PIL import Image, ImageDraw, ImageFont, ImageFilter
-          W,H,FPS,D=720,1280,24,24
-          ff=sys.argv[1]
+          python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
+          cat >/tmp/soft60-money-receipts.py <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import math, os
+          W,H=1080,1350
+          ink='#222B28'; paper='#F3E9D9'; brass='#CDAF77'; pale='#D9C9AA'; green='#193E35'; muted='#ADBEAD'
           serif='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
           sans='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-          def font(p,n): return ImageFont.truetype(p,n)
-          sm,mid,headline,phase=font(sans,22),font(sans,31),font(serif,49),font(serif,42)
-          ivory=(252,239,216); gold=(225,193,127); muted=(192,159,158)
-          bg=Image.new('RGB',(W,H)); pix=bg.load()
-          for y in range(H):
-            for x in range(W):
-              v=max(0,1-math.hypot((x-340)/530,(y-610)/780))
-              pix[x,y]=(int(22+35*v),int(10+12*v),int(26+25*v))
-          def center(d,s,y,ft,c):
-            bb=d.textbbox((0,0),s,font=ft)
-            d.text(((W-(bb[2]-bb[0]))/2,y),s,font=ft,fill=c)
-          def point(t):
-            t=max(0,min(20,t))
-            p=t%10
-            if t==20: p=10
-            if p<4: amp=(1-math.cos(math.pi*p/4))/2
-            else: amp=(1+math.cos(math.pi*(p-4)/6))/2
-            return (100+int(490*t/20), int(735-215*amp))
-          curve=[point(k/30) for k in range(601)]
-          base=bg.copy(); d=ImageDraw.Draw(base)
-          center(d,'S O F T 6 0   /   R E S T O R E',185,sm,gold)
-          d.line((125,230,595,230),fill=(104,69,87),width=1)
-          d.line(curve,fill=(132,96,112),width=3)
-          for x in [100,345,590]:
-            d.ellipse((x-3,732,x+3,738),fill=(183,135,116))
-          out='public-media/soft60-follow-the-light-dec05-am-2026.mp4'
-          af='[1:a]volume=0.34,adelay=2000:all=1[a];[2:a]volume=0.34,adelay=6000:all=1[b];[3:a]volume=0.34,adelay=12000:all=1[c];[4:a]volume=0.34,adelay=16000:all=1[d];[a][b][c][d]amix=inputs=4:normalize=0,apad=whole_dur=24[aout]'
-          cmd=[ff,'-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','720x1280','-r',str(FPS),'-i','pipe:0','-i','/tmp/inhale.wav','-i','/tmp/exhale.wav','-i','/tmp/inhale.wav','-i','/tmp/exhale.wav','-filter_complex',af,'-map','0:v','-map','[aout]','-t',str(D),'-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart',out]
-          proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
-          for i in range(FPS*D):
-            t=i/FPS; elapsed=max(0,min(20,t-2))
-            im=base.copy(); d=ImageDraw.Draw(im)
-            if t<2:
-              center(d,'Before you scroll,',280,headline,ivory)
-              center(d,'follow the light.',345,headline,ivory)
-            elif t<22:
-              center(d,'Follow the light.',300,headline,ivory)
-              center(d,'Two unhurried breaths',370,sm,muted)
-            else:
-              center(d,'Take this with you.',300,headline,ivory)
-              center(d,'More practices inside Soft60',370,sm,muted)
-            if elapsed>0: d.line(curve[:min(601,int(elapsed*30)+1)],fill=gold,width=4)
-            x,y=point(elapsed)
-            # layered warm halo plus high-contrast light
-            glow=Image.new('RGBA',(W,H),(0,0,0,0)); gd=ImageDraw.Draw(glow)
-            gd.ellipse((x-34,y-34,x+34,y+34),fill=(245,187,106,105))
-            im=Image.alpha_composite(im.convert('RGBA'),glow.filter(ImageFilter.GaussianBlur(15))).convert('RGB')
-            d=ImageDraw.Draw(im); d.ellipse((x-10,y-10,x+10,y+10),fill=ivory)
-            if t<2:
-              center(d,'Breathe at a comfortable pace',820,mid,ivory)
-            elif t<22:
-              p=elapsed%10
-              inhale=p<4
-              sec=math.ceil((4-p) if inhale else (10-p))
-              center(d,'Inhale' if inhale else 'Exhale',805,phase,ivory)
-              center(d,str(sec),868,mid,gold)
-              center(d,'ROUND '+str(int(elapsed//10)+1)+'  /  2',925,sm,muted)
-            else:
-              center(d,'7-day trial  /  Link in bio',820,mid,gold)
-            proc.stdin.write(im.tobytes())
-          proc.stdin.close()
-          if proc.wait(): raise SystemExit('FFmpeg failed')
+          bold='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          mono='/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'
+          def f(p,n): return ImageFont.truetype(p,n)
+          def text(d,x,y,s,p,n,c,maxw=884):
+            ft=f(p,n)
+            while d.textlength(s,font=ft)>maxw and n>18:
+              n-=1;ft=f(p,n)
+            assert d.textlength(s,font=ft)<=maxw
+            d.text((x,y),s,font=ft,fill=c)
+            return n
+          def lines(d,x,y,ss,p,n,c,step,maxw=884):
+            for s in ss:
+              text(d,x,y,s,p,n,c,maxw);y+=step
+          def base(i,dark=True):
+            bg=green if dark else paper
+            im=Image.new('RGB',(W,H),bg)
+            d=ImageDraw.Draw(im)
+            fg=paper if dark else ink
+            ac=brass if dark else '#80663D'
+            text(d,82,74,'S O F T 6 0   /   M O N E Y   P R A C T I C E',sans,25,ac)
+            d.line((82,130,998,130),fill=ac,width=2)
+            d.line((82,1230,998,1230),fill=ac,width=2)
+            text(d,82,1250,'THE RICH GRANDMA MONEY EDIT',sans,22,ac)
+            text(d,917,1250,f'{i:02d}/04',mono,25,ac,maxw=95)
+            return im,d,fg,ac
+          def save(im,i):
+            path=f'public-media/soft60-money-receipts-dec05-pm-2026-{i:02d}.jpg'
+            im.save(path,'JPEG',quality=95,subsampling=0,optimize=True)
+            with Image.open(path) as check:
+              assert check.size==(W,H) and check.format=='JPEG'
+            assert os.path.getsize(path)<8_000_000
+          im,d,fg,ac=base(1)
+          text(d,82,201,'THE SATURDAY MONEY MOVE',bold,28,ac)
+          lines(d,80,280,['Before you try','to make more','money...'],serif,94,fg,125)
+          # graphic: paper receipt with a single strong action
+          d.rounded_rectangle((82,720,998,1120),radius=14,fill=paper)
+          for x in range(98,990,32): d.polygon([(x,1120),(x+16,1140),(x+32,1120)],fill=paper)
+          text(d,122,758,'PENDING / MONEY ALREADY YOURS',mono,25,green,maxw=820)
+          d.line((122,826,958,826),fill='#9C8D71',width=2)
+          lines(d,122,865,['Ask for what','you are owed.'],serif,67,ink,85,maxw=815)
+          text(d,122,1050,'ONE REQUEST. TODAY.',bold,26,green,maxw=800)
+          save(im,1)
+          im,d,fg,ac=base(2,False)
+          lines(d,82,220,['Open your inbox.','Look for one of these.'],serif,65,fg,88)
+          options=[('01','A return you never finished'),('02','An expense you never submitted'),('03','A payment you never followed up on'),('04','A credit or refund you never received')]
+          for j,(num,label) in enumerate(options):
+            y=460+j*148
+            d.line((82,y,998,y),fill='#C9BDA5',width=2)
+            text(d,82,y+39,num,mono,32,'#80663D')
+            text(d,180,y+31,label,sans,38,fg,maxw=818)
+          text(d,82,1102,'Pick ONE. Not another entire to-do list.',serif,38,green)
+          save(im,2)
+          im,d,fg,ac=base(3)
+          lines(d,82,217,['Borrow this','sentence.'],serif,83,fg,108)
+          d.rounded_rectangle((82,520,998,1000),radius=12,fill='#E6D6B8')
+          text(d,125,565,'THE FOLLOW-UP',bold,27,green,maxw=820)
+          lines(d,125,643,['Hi, I’m following up on','the outstanding payment.','Could you confirm the date','I should expect it?'],serif,47,ink,71,maxw=820)
+          text(d,82,1080,'No apology at the beginning.',serif,45,paper)
+          save(im,3)
+          im,d,fg,ac=base(4,False)
+          text(d,82,220,'YOUR RECEIPT',bold,30,'#80663D')
+          lines(d,82,290,['What did you','request today?'],serif,84,fg,110)
+          d.rectangle((82,600,998,775),outline='#80663D',width=3)
+          text(d,117,638,'$',serif,80,green)
+          d.line((200,719,955,719),fill='#80663D',width=2)
+          text(d,82,822,'Amount requested is not money received.',sans,30,fg)
+          lines(d,82,931,['This is Move 16 of 30','inside Money Practice.'],serif,49,green,66)
+          text(d,82,1126,'SOFT60  /  7-DAY TRIAL  /  LINK IN BIO',bold,29,green)
+          save(im,4)
           PY
-          python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          python3 /tmp/soft60-light.py "$FFMPEG"
-          test -s public-media/soft60-follow-the-light-dec05-am-2026.mp4
-          test $(stat -c%s public-media/soft60-follow-the-light-dec05-am-2026.mp4) -gt 100000
-          "$FFMPEG" -hide_banner -i public-media/soft60-follow-the-light-dec05-am-2026.mp4 -f null - 2>/tmp/soft60-probe.log
-          grep -E 'Duration:|Stream #.*Video:|Stream #.*Audio:' /tmp/soft60-probe.log
-      - name: Commit and verify new public media only
+          python3 /tmp/soft60-money-receipts.py
+          ls -lh public-media/soft60-money-receipts-dec05-pm-2026-*.jpg
+      - name: Commit only original public carousel media and verify delivery
+        shell: bash
         run: |
+          set -euo pipefail
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/soft60-follow-the-light-dec05-am-2026.mp4
-          git commit -m 'media: add Saturday moving-dot breathing Reel'
+          git add public-media/soft60-money-receipts-dec05-pm-2026-*.jpg
+          git commit -m 'media: add Saturday money receipts carousel'
           git push origin HEAD:social-reel-media
-          curl --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -fLsSI 'https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@social-reel-media/public-media/soft60-follow-the-light-dec05-am-2026.mp4'
+          for n in 01 02 03 04; do
+            curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -o "/tmp/check-$n.jpg" "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@social-reel-media/public-media/soft60-money-receipts-dec05-pm-2026-$n.jpg"
+            cmp "/tmp/check-$n.jpg" "public-media/soft60-money-receipts-dec05-pm-2026-$n.jpg"
+          done
