@@ -1,4 +1,4 @@
-name: Render Soft60 Friday private suite Reel
+name: Render Soft60 Saturday follow the light
 on:
   push:
     branches: [social-reel-media]
@@ -16,85 +16,95 @@ jobs:
           fetch-depth: 1
       - name: Install portable FFmpeg
         run: npm install --no-save ffmpeg-static@5.2.0
-      - name: Render original Private Suite audio excerpt with editorial animation
+      - name: Render original moving-dot breathing practice with Soft60 tones
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p public-media
-          curl -fLsS --retry 2 --max-time 40 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/audio/private-suite/volume-one/the-room-is-already-waiting-for-me-v1.mp3' -o /tmp/soft60-room.mp3
+          curl -fLsS --retry 2 --max-time 40 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/inhaleTone_71e52ebd.wav' -o /tmp/inhale.wav
+          curl -fLsS --retry 2 --max-time 40 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/exhaleTone_e68b4963.wav' -o /tmp/exhale.wav
           FFMPEG=$(node -p "require('ffmpeg-static')")
-          cat > /tmp/soft60-door.py <<'PY'
+          cat > /tmp/soft60-light.py <<'PY'
           import math, sys, subprocess
-          from PIL import Image, ImageDraw, ImageFont
-          W,H,FPS,D=720,1280,24,18
-          f=sys.argv[1]
+          from PIL import Image, ImageDraw, ImageFont, ImageFilter
+          W,H,FPS,D=720,1280,24,24
+          ff=sys.argv[1]
           serif='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
           sans='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
           def font(p,n): return ImageFont.truetype(p,n)
-          small,mid,large,sub=font(sans,21),font(sans,27),font(serif,45),font(serif,35)
-          cream=(248,236,213); gold=(224,188,116); dim=(169,169,149)
-          bg=Image.new('RGB',(W,H)); p=bg.load()
+          sm,mid,headline,phase=font(sans,22),font(sans,31),font(serif,49),font(serif,42)
+          ivory=(252,239,216); gold=(225,193,127); muted=(192,159,158)
+          bg=Image.new('RGB',(W,H)); pix=bg.load()
           for y in range(H):
             for x in range(W):
-              v=max(0,1-math.hypot((x-390)/580,(y-565)/840))
-              p[x,y]=(int(12+14*v),int(24+27*v),int(29+29*v))
-          def center(d,s,y,ft,col):
-            box=d.textbbox((0,0),s,font=ft)
-            d.text(((W-(box[2]-box[0]))/2,y),s,font=ft,fill=col)
-          output='public-media/soft60-room-awaits-dec04-2026.mp4'
-          cmd=[f,'-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','720x1280','-r',str(FPS),'-i','pipe:0','-i','/tmp/soft60-room.mp3','-map','0:v','-map','1:a','-t',str(D),'-c:v','libx264','-preset','veryfast','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-af','afade=t=out:st=17:d=1','-movflags','+faststart',output]
+              v=max(0,1-math.hypot((x-340)/530,(y-610)/780))
+              pix[x,y]=(int(22+35*v),int(10+12*v),int(26+25*v))
+          def center(d,s,y,ft,c):
+            bb=d.textbbox((0,0),s,font=ft)
+            d.text(((W-(bb[2]-bb[0]))/2,y),s,font=ft,fill=c)
+          def point(t):
+            t=max(0,min(20,t))
+            p=t%10
+            if t==20: p=10
+            if p<4: amp=(1-math.cos(math.pi*p/4))/2
+            else: amp=(1+math.cos(math.pi*(p-4)/6))/2
+            return (100+int(490*t/20), int(735-215*amp))
+          curve=[point(k/30) for k in range(601)]
+          base=bg.copy(); d=ImageDraw.Draw(base)
+          center(d,'S O F T 6 0   /   R E S T O R E',185,sm,gold)
+          d.line((125,230,595,230),fill=(104,69,87),width=1)
+          d.line(curve,fill=(132,96,112),width=3)
+          for x in [100,345,590]:
+            d.ellipse((x-3,732,x+3,738),fill=(183,135,116))
+          out='public-media/soft60-follow-the-light-dec05-am-2026.mp4'
+          af='[1:a]volume=0.34,adelay=2000:all=1[a];[2:a]volume=0.34,adelay=6000:all=1[b];[3:a]volume=0.34,adelay=12000:all=1[c];[4:a]volume=0.34,adelay=16000:all=1[d];[a][b][c][d]amix=inputs=4:normalize=0,apad=whole_dur=24[aout]'
+          cmd=[ff,'-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','720x1280','-r',str(FPS),'-i','pipe:0','-i','/tmp/inhale.wav','-i','/tmp/exhale.wav','-i','/tmp/inhale.wav','-i','/tmp/exhale.wav','-filter_complex',af,'-map','0:v','-map','[aout]','-t',str(D),'-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart',out]
           proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
           for i in range(FPS*D):
-            t=i/FPS
-            im=bg.copy(); d=ImageDraw.Draw(im)
-            center(d,'SOFT60  /  THE PRIVATE SUITE',205,small,gold)
-            d.line((110,246,610,246),fill=(105,120,109),width=1)
-            if t<3.5:
-              center(d,'Stop waiting to',285,large,cream)
-              center(d,'be chosen.',344,large,cream)
-            elif t<12.5:
-              center(d,'Make space for',285,large,cream)
-              center(d,'yourself.',344,large,cream)
+            t=i/FPS; elapsed=max(0,min(20,t-2))
+            im=base.copy(); d=ImageDraw.Draw(im)
+            if t<2:
+              center(d,'Before you scroll,',280,headline,ivory)
+              center(d,'follow the light.',345,headline,ivory)
+            elif t<22:
+              center(d,'Follow the light.',300,headline,ivory)
+              center(d,'Two unhurried breaths',370,sm,muted)
             else:
-              center(d,'The Room Is Already',280,sub,cream)
-              center(d,'Waiting for Me',328,sub,cream)
-            # Abstract arched doorway, not a representation of the app interface.
-            for k in range(4):
-              x0=228+k*11; x1=492-k*11; top=433+k*11; bottom=785-k*3
-              col=(81+k*18,100+k*14,95+k*11)
-              d.arc((x0,top,x1,top+2*(x1-x0)/2),180,360,fill=col,width=2)
-              yc=top+(x1-x0)//2
-              d.line((x0,yc,x0,bottom),fill=col,width=2)
-              d.line((x1,yc,x1,bottom),fill=col,width=2)
-              d.line((x0,bottom,x1,bottom),fill=col,width=2)
-            v=min(1,max(0,(t-1.5)/10)); v=v*v*(3-2*v)
-            right=360+int(77*v); left=360-int(77*v)
-            d.polygon([(360,475),(right,552),(right,758),(left,758),(left,552)],fill=(int(80+55*v),int(92+32*v),int(78+10*v)))
-            d.line((360,475,360,758),fill=gold,width=3)
-            r=6+int(2*(1+math.sin(t*2)))
-            cy=739-int(226*v)
-            d.ellipse((360-r,cy-r,360+r,cy+r),fill=cream)
-            if t<12.5:
-              center(d,'Take one unhurried breath.',825,mid,cream)
-              center(d,'An original Soft60 audio excerpt',870,small,dim)
+              center(d,'Take this with you.',300,headline,ivory)
+              center(d,'More practices inside Soft60',370,sm,muted)
+            if elapsed>0: d.line(curve[:min(601,int(elapsed*30)+1)],fill=gold,width=4)
+            x,y=point(elapsed)
+            # layered warm halo plus high-contrast light
+            glow=Image.new('RGBA',(W,H),(0,0,0,0)); gd=ImageDraw.Draw(glow)
+            gd.ellipse((x-34,y-34,x+34,y+34),fill=(245,187,106,105))
+            im=Image.alpha_composite(im.convert('RGBA'),glow.filter(ImageFilter.GaussianBlur(15))).convert('RGB')
+            d=ImageDraw.Draw(im); d.ellipse((x-10,y-10,x+10,y+10),fill=ivory)
+            if t<2:
+              center(d,'Breathe at a comfortable pace',820,mid,ivory)
+            elif t<22:
+              p=elapsed%10
+              inhale=p<4
+              sec=math.ceil((4-p) if inhale else (10-p))
+              center(d,'Inhale' if inhale else 'Exhale',805,phase,ivory)
+              center(d,str(sec),868,mid,gold)
+              center(d,'ROUND '+str(int(elapsed//10)+1)+'  /  2',925,sm,muted)
             else:
-              center(d,'Listen to the full 3:31 practice.',818,mid,cream)
-              center(d,'Explore your 7-day trial',863,small,gold)
+              center(d,'7-day trial  /  Link in bio',820,mid,gold)
             proc.stdin.write(im.tobytes())
           proc.stdin.close()
           if proc.wait(): raise SystemExit('FFmpeg failed')
           PY
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          python3 /tmp/soft60-door.py "$FFMPEG"
-          test -s public-media/soft60-room-awaits-dec04-2026.mp4
-          test $(stat -c%s public-media/soft60-room-awaits-dec04-2026.mp4) -gt 100000
-          "$FFMPEG" -hide_banner -i public-media/soft60-room-awaits-dec04-2026.mp4 -f null - 2>/tmp/soft60-probe.log
+          python3 /tmp/soft60-light.py "$FFMPEG"
+          test -s public-media/soft60-follow-the-light-dec05-am-2026.mp4
+          test $(stat -c%s public-media/soft60-follow-the-light-dec05-am-2026.mp4) -gt 100000
+          "$FFMPEG" -hide_banner -i public-media/soft60-follow-the-light-dec05-am-2026.mp4 -f null - 2>/tmp/soft60-probe.log
           grep -E 'Duration:|Stream #.*Video:|Stream #.*Audio:' /tmp/soft60-probe.log
       - name: Commit and verify new public media only
         run: |
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/soft60-room-awaits-dec04-2026.mp4
-          git commit -m 'media: add original Private Suite room Reel'
+          git add public-media/soft60-follow-the-light-dec05-am-2026.mp4
+          git commit -m 'media: add Saturday moving-dot breathing Reel'
           git push origin HEAD:social-reel-media
-          curl --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -fLsSI 'https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@social-reel-media/public-media/soft60-room-awaits-dec04-2026.mp4'
+          curl --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -fLsSI 'https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@social-reel-media/public-media/soft60-follow-the-light-dec05-am-2026.mp4'
