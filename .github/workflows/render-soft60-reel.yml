@@ -1,4 +1,4 @@
-name: Render Soft60 Sunday jaw release
+name: Render Soft60 Sunday boundaries editorial
 on:
   push:
     branches: [social-reel-media]
@@ -14,79 +14,84 @@ jobs:
         with:
           ref: social-reel-media
           fetch-depth: 1
-      - name: Install portable FFmpeg
-        run: npm install --no-save ffmpeg-static@5.2.0
-      - name: Render Sunday jaw release using Soft60 original chimes
+      - name: Render original editorial artwork
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p public-media
-          curl -fLsS --retry 2 --max-time 40 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/inhaleTone_71e52ebd.wav' -o /tmp/inhale.wav
-          curl -fLsS --retry 2 --max-time 40 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/exhaleTone_e68b4963.wav' -o /tmp/exhale.wav
-          FFMPEG=$(node -p "require('ffmpeg-static')")
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          cat > /tmp/soft60-jaw.py <<'PY'
-          import math, sys, subprocess
-          from PIL import Image, ImageDraw, ImageFont
-          W,H,FPS,D=720,1280,24,15
-          ff=sys.argv[1]
+          cat > /tmp/soft60-editorial.py <<'PY'
+          import math, random
+          from PIL import Image, ImageDraw, ImageFont, ImageFilter
+          W,H=1080,1350
+          rng=random.Random(60)
+          img=Image.new('RGB',(W,H))
+          pix=img.load()
+          for y in range(H):
+            for x in range(W):
+              v=max(0,1-math.hypot((x-350)/950,(y-400)/1200))
+              g=rng.randint(-2,2)
+              pix[x,y]=(max(0,int(48+40*v+g)),max(0,int(13+11*v+g)),max(0,int(23+20*v+g)))
+          d=ImageDraw.Draw(img)
+          ivory=(249,238,217); gold=(215,180,119); faint=(150,94,100)
           serif='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
           sans='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
           def font(p,n): return ImageFont.truetype(p,n)
-          sm,mid,headline,number=font(sans,24),font(sans,28),font(serif,52),font(serif,78)
-          ivory=(249,244,232); gold=(227,194,130); muted=(166,193,184)
-          bg=Image.new('RGB',(W,H)); pix=bg.load()
-          for y in range(H):
-            for x in range(W):
-              v=max(0,1-math.hypot((x-335)/610,(y-590)/770))
-              pix[x,y]=(int(9+13*v),int(24+35*v),int(25+30*v))
-          def center(d,s,y,ft,c):
-            bb=d.textbbox((0,0),s,font=ft)
-            assert bb[2]-bb[0]<590, s
-            d.text(((W-(bb[2]-bb[0]))/2,y),s,font=ft,fill=c)
-          out='public-media/soft60-jaw-release-dec06-am-2026.mp4'
-          af='[1:a]atrim=duration=4,volume=0.24[a];[2:a]atrim=duration=4,volume=0.24,adelay=5000:all=1[b];[3:a]atrim=duration=4,volume=0.24,adelay=10000:all=1[c];[a][b][c]amix=inputs=3:normalize=0,apad=whole_dur=15[aout]'
-          cmd=[ff,'-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','720x1280','-r',str(FPS),'-i','pipe:0','-i','/tmp/inhale.wav','-i','/tmp/exhale.wav','-i','/tmp/exhale.wav','-filter_complex',af,'-map','0:v','-map','[aout]','-t',str(D),'-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart',out]
-          proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
-          lines=[('Let your teeth','part gently.','No need to force your jaw.'),('Let your tongue','rest comfortably.','Keep breathing normally.'),('Let your shoulders','drop a little.','Stay with an easy breath.')]
-          for i in range(FPS*D):
-            t=i/FPS
-            phase=min(2,int(t//5))
-            progress=(t%5)/5
-            im=bg.copy(); d=ImageDraw.Draw(im)
-            center(d,'S O F T 6 0  /  15-SECOND RESET',185,sm,gold)
-            center(d,lines[phase][0],270,headline,ivory)
-            center(d,lines[phase][1],335,headline,ivory)
-            # A graphic of two softly separating arcs, not an anatomical diagram.
-            cy=640
-            gap=12+int(28*(1-math.cos(math.pi*min(1,progress*2)))/2)
-            d.arc((226,cy-152-gap,494,cy+20-gap),195,345,fill=gold,width=4)
-            d.arc((226,cy-20+gap,494,cy+152+gap),15,165,fill=gold,width=4)
-            d.ellipse((344,cy-16,376,cy+16),outline=muted,width=2)
-            center(d,str(max(1,math.ceil(5-t%5))),cy-52,number,ivory)
-            center(d,lines[phase][2],825,mid,muted)
-            for k in range(3):
-              x=214+100*k
-              d.rounded_rectangle((x,916,x+88,924),radius=4,fill=(63,95,87))
-              frac=1 if k<phase else progress if k==phase else 0
-              if frac>0: d.rounded_rectangle((x,916,x+max(8,int(88*frac)),924),radius=4,fill=gold)
-            center(d,'A small ritual for the in-between.',975,sm,ivory)
-            proc.stdin.write(im.tobytes())
-          proc.stdin.close()
-          if proc.wait(): raise SystemExit('FFmpeg failed')
+          def fit(s,maxsize,width,p=serif):
+            for n in range(maxsize,18,-1):
+              f=font(p,n)
+              if d.textlength(s,font=f)<=width: return f
+            raise ValueError(s)
+          def left(s,x,y,n,c,p=serif,width=920):
+            d.text((x,y),s,font=fit(s,n,width,p),fill=c)
+          d.rectangle((56,55,1024,1295),outline=faint,width=2)
+          left('S O F T 6 0',94,97,26,gold,sans)
+          left('SUNDAY  /  SOFT POWER',94,153,23,ivory,sans)
+          d.line((94,210,986,210),fill=faint,width=2)
+          for i,s in enumerate(['Your Sunday','is not a','customer','service desk.']):
+            left(s,92,252+i*116,103,ivory)
+          # A decorative original hotel service bell, illustrated rather than photographed.
+          shadow=Image.new('RGBA',(W,H)); sd=ImageDraw.Draw(shadow)
+          sd.ellipse((462,1055,978,1170),fill=(0,0,0,140))
+          img=Image.alpha_composite(img.convert('RGBA'),shadow.filter(ImageFilter.GaussianBlur(25))).convert('RGB')
+          d=ImageDraw.Draw(img)
+          cx=740; base=1083
+          d.ellipse((518,1066,962,1130),fill=(49,23,28),outline=gold,width=3)
+          d.ellipse((533,1050,947,1106),fill=(138,99,62),outline=(242,213,158),width=3)
+          for y in range(870,1066):
+            half=int(186*math.sqrt(max(0,1-((y-1066)/196)**2)))
+            if half==0: continue
+            for x in range(cx-half,cx+half+1):
+              rel=(x-cx)/half
+              shine=math.exp(-((rel+.36)/.34)**2)
+              shade=.50+.40*shine+.12*(y-870)/196
+              d.point((x,y),fill=tuple(int(k*shade) for k in (238,198,128)))
+          d.line((552,1065,928,1065),fill=(245,219,166),width=5)
+          d.rounded_rectangle((720,848,760,884),radius=10,fill=(157,113,62),outline=gold,width=2)
+          d.ellipse((701,835,779,856),fill=(234,195,125),outline=(247,222,170),width=2)
+          # Small editorial action, separate from the headline.
+          d.line((94,826,430,826),fill=faint,width=2)
+          left('TODAY\'S MOVE',94,849,23,gold,sans,width=340)
+          for i,s in enumerate(['Choose one hour','when you are not','on demand.']):
+            left(s,94,904+i*49,35,ivory,width=395)
+          d.line((94,1188,986,1188),fill=faint,width=2)
+          left('SUBTRACT CHAOS  /  THE DAILY LAWS',94,1217,22,gold,sans)
+          out='public-media/soft60-sunday-not-service-desk-dec06-pm-2026.jpg'
+          img.save(out,'JPEG',quality=94,optimize=True)
+          with Image.open(out) as im:
+            assert im.size==(1080,1350) and im.format=='JPEG'
           PY
-          python3 /tmp/soft60-jaw.py "$FFMPEG"
-          test -s public-media/soft60-jaw-release-dec06-am-2026.mp4
-          "$FFMPEG" -hide_banner -i public-media/soft60-jaw-release-dec06-am-2026.mp4 -f null - 2>/tmp/soft60-probe.log
-          grep -E 'Duration:|Stream #.*Video:|Stream #.*Audio:' /tmp/soft60-probe.log
-      - name: Commit and verify exact new public media bytes
+          python3 /tmp/soft60-editorial.py
+          test -s public-media/soft60-sunday-not-service-desk-dec06-pm-2026.jpg
+      - name: Commit and verify publicly served file
         shell: bash
         run: |
           set -euo pipefail
+          FILE=public-media/soft60-sunday-not-service-desk-dec06-pm-2026.jpg
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/soft60-jaw-release-dec06-am-2026.mp4
-          git commit -m 'media: add Sunday jaw release Reel'
+          git add "$FILE"
+          git commit -m 'media: add Sunday soft power editorial'
           git push origin HEAD:social-reel-media
-          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 40 -o /tmp/soft60-check.mp4 'https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@social-reel-media/public-media/soft60-jaw-release-dec06-am-2026.mp4'
-          cmp /tmp/soft60-check.mp4 public-media/soft60-jaw-release-dec06-am-2026.mp4
+          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 40 -o /tmp/soft60-check.jpg 'https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@social-reel-media/public-media/soft60-sunday-not-service-desk-dec06-pm-2026.jpg'
+          cmp /tmp/soft60-check.jpg "$FILE"
