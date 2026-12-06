@@ -1,4 +1,4 @@
-name: Render Soft60 evening closing ritual
+name: Render Soft60 Sunday jaw release
 on:
   push:
     branches: [social-reel-media]
@@ -14,72 +14,79 @@ jobs:
         with:
           ref: social-reel-media
           fetch-depth: 1
-      - name: Render and check original editorial ritual card
+      - name: Install portable FFmpeg
+        run: npm install --no-save ffmpeg-static@5.2.0
+      - name: Render Sunday jaw release using Soft60 original chimes
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p public-media
+          curl -fLsS --retry 2 --max-time 40 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/inhaleTone_71e52ebd.wav' -o /tmp/inhale.wav
+          curl -fLsS --retry 2 --max-time 40 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/exhaleTone_e68b4963.wav' -o /tmp/exhale.wav
+          FFMPEG=$(node -p "require('ffmpeg-static')")
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          cat > /tmp/soft60-closing-ritual.py <<'PY'
+          cat > /tmp/soft60-jaw.py <<'PY'
+          import math, sys, subprocess
           from PIL import Image, ImageDraw, ImageFont
-          import math, os
-          W,H=1080,1350
-          im=Image.new('RGB',(W,H),'#101C30')
-          p=im.load()
-          for y in range(H):
-            for x in range(W):
-              a=max(0,1-math.hypot((x-880)/1000,(y-200)/950))
-              b=(1-y/H)*0.35
-              p[x,y]=(int(14+17*a+9*b),int(23+22*a+10*b),int(41+37*a+10*b))
-          d=ImageDraw.Draw(im)
-          ivory='#F4F0E9'; silver='#BFC9D6'; gold='#DABF89'; dim='#8397AC'
+          W,H,FPS,D=720,1280,24,15
+          ff=sys.argv[1]
           serif='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
           sans='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-          bold='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
-          def t(x,y,s,n,c=ivory,face=sans,maxw=900):
-            ft=ImageFont.truetype(face,n)
-            while d.textlength(s,font=ft)>maxw and n>18:
-              n-=1;ft=ImageFont.truetype(face,n)
-            assert d.textlength(s,font=ft)<=maxw
-            d.text((x,y),s,font=ft,fill=c)
-          # A restrained night-sky motif, entirely original and not an app mockup.
-          d.ellipse((853,79,993,219),outline=gold,width=2)
-          d.arc((872,99,974,200),25,305,fill=silver,width=2)
-          d.ellipse((919,145,927,153),fill=gold)
-          t(78,74,'S O F T 6 0   /   A F T E R   H O U R S',24,gold,maxw=750)
-          t(76,155,'The day is over.',76,ivory,serif,760)
-          t(76,255,'You are off duty.',76,ivory,serif,920)
-          t(80,374,'A 60-SECOND CLOSING RITUAL',26,gold,bold)
-          d.line((80,430,1000,430),fill=dim,width=2)
-          entries=[
-            ('01','Where is your body now?','Settled / still settling / heavy'),
-            ('02','What did you protect today?','Your peace, time, energy or a boundary.'),
-            ('03','What do you need more of tomorrow?','Space / rest / focus / courage / joy'),
-          ]
-          for i,(num,q,sub) in enumerate(entries):
-            y=474+i*203
-            t(80,y,num,29,gold,bold,maxw=72)
-            t(164,y-5,q,42,ivory,serif,maxw=832)
-            t(164,y+68,sub,30,silver,sans,maxw=832)
-            d.line((80,y+151,1000,y+151),fill=dim,width=1)
-          t(80,1120,'One word per question is enough.',37,ivory,serif)
-          t(80,1190,'No extra assignment. Close the day.',30,silver)
-          t(80,1270,'THE EVENING REFLECTION  /  SAVE FOR TONIGHT',23,gold,bold)
-          path='public-media/soft60-off-duty-ritual-dec05-evening-2026.jpg'
-          im.save(path,'JPEG',quality=95,subsampling=0,optimize=True)
-          with Image.open(path) as check:
-            assert check.size==(W,H) and check.format=='JPEG'
-          assert os.path.getsize(path)<8000000
+          def font(p,n): return ImageFont.truetype(p,n)
+          sm,mid,headline,number=font(sans,24),font(sans,28),font(serif,52),font(serif,78)
+          ivory=(249,244,232); gold=(227,194,130); muted=(166,193,184)
+          bg=Image.new('RGB',(W,H)); pix=bg.load()
+          for y in range(H):
+            for x in range(W):
+              v=max(0,1-math.hypot((x-335)/610,(y-590)/770))
+              pix[x,y]=(int(9+13*v),int(24+35*v),int(25+30*v))
+          def center(d,s,y,ft,c):
+            bb=d.textbbox((0,0),s,font=ft)
+            assert bb[2]-bb[0]<590, s
+            d.text(((W-(bb[2]-bb[0]))/2,y),s,font=ft,fill=c)
+          out='public-media/soft60-jaw-release-dec06-am-2026.mp4'
+          af='[1:a]atrim=duration=4,volume=0.24[a];[2:a]atrim=duration=4,volume=0.24,adelay=5000:all=1[b];[3:a]atrim=duration=4,volume=0.24,adelay=10000:all=1[c];[a][b][c]amix=inputs=3:normalize=0,apad=whole_dur=15[aout]'
+          cmd=[ff,'-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','720x1280','-r',str(FPS),'-i','pipe:0','-i','/tmp/inhale.wav','-i','/tmp/exhale.wav','-i','/tmp/exhale.wav','-filter_complex',af,'-map','0:v','-map','[aout]','-t',str(D),'-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart',out]
+          proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
+          lines=[('Let your teeth','part gently.','No need to force your jaw.'),('Let your tongue','rest comfortably.','Keep breathing normally.'),('Let your shoulders','drop a little.','Stay with an easy breath.')]
+          for i in range(FPS*D):
+            t=i/FPS
+            phase=min(2,int(t//5))
+            progress=(t%5)/5
+            im=bg.copy(); d=ImageDraw.Draw(im)
+            center(d,'S O F T 6 0  /  15-SECOND RESET',185,sm,gold)
+            center(d,lines[phase][0],270,headline,ivory)
+            center(d,lines[phase][1],335,headline,ivory)
+            # A graphic of two softly separating arcs, not an anatomical diagram.
+            cy=640
+            gap=12+int(28*(1-math.cos(math.pi*min(1,progress*2)))/2)
+            d.arc((226,cy-152-gap,494,cy+20-gap),195,345,fill=gold,width=4)
+            d.arc((226,cy-20+gap,494,cy+152+gap),15,165,fill=gold,width=4)
+            d.ellipse((344,cy-16,376,cy+16),outline=muted,width=2)
+            center(d,str(max(1,math.ceil(5-t%5))),cy-52,number,ivory)
+            center(d,lines[phase][2],825,mid,muted)
+            for k in range(3):
+              x=214+100*k
+              d.rounded_rectangle((x,916,x+88,924),radius=4,fill=(63,95,87))
+              frac=1 if k<phase else progress if k==phase else 0
+              if frac>0: d.rounded_rectangle((x,916,x+max(8,int(88*frac)),924),radius=4,fill=gold)
+            center(d,'A small ritual for the in-between.',975,sm,ivory)
+            proc.stdin.write(im.tobytes())
+          proc.stdin.close()
+          if proc.wait(): raise SystemExit('FFmpeg failed')
           PY
-          python3 /tmp/soft60-closing-ritual.py
-      - name: Commit only approved public editorial media and verify exact CDN bytes
+          python3 /tmp/soft60-jaw.py "$FFMPEG"
+          test -s public-media/soft60-jaw-release-dec06-am-2026.mp4
+          "$FFMPEG" -hide_banner -i public-media/soft60-jaw-release-dec06-am-2026.mp4 -f null - 2>/tmp/soft60-probe.log
+          grep -E 'Duration:|Stream #.*Video:|Stream #.*Audio:' /tmp/soft60-probe.log
+      - name: Commit and verify exact new public media bytes
         shell: bash
         run: |
           set -euo pipefail
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/soft60-off-duty-ritual-dec05-evening-2026.jpg
-          git commit -m 'media: add Saturday off-duty closing ritual'
+          git add public-media/soft60-jaw-release-dec06-am-2026.mp4
+          git commit -m 'media: add Sunday jaw release Reel'
           git push origin HEAD:social-reel-media
-          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -o /tmp/soft60-check.jpg 'https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@social-reel-media/public-media/soft60-off-duty-ritual-dec05-evening-2026.jpg'
-          cmp /tmp/soft60-check.jpg public-media/soft60-off-duty-ritual-dec05-evening-2026.jpg
+          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 40 -o /tmp/soft60-check.mp4 'https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@social-reel-media/public-media/soft60-jaw-release-dec06-am-2026.mp4'
+          cmp /tmp/soft60-check.mp4 public-media/soft60-jaw-release-dec06-am-2026.mp4
