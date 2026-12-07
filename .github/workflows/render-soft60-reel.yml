@@ -1,9 +1,8 @@
-name: Render Soft60 Sunday boundaries editorial
+name: Render Soft60 Sunday evening carousel
 on:
   push:
     branches: [social-reel-media]
-    paths:
-      - '.github/workflows/render-soft60-reel.yml'
+    paths: ['.github/workflows/render-soft60-reel.yml']
 permissions:
   contents: write
 jobs:
@@ -14,84 +13,89 @@ jobs:
         with:
           ref: social-reel-media
           fetch-depth: 1
-      - name: Render original editorial artwork
+      - name: Render original Sunday ritual
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p public-media
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          cat > /tmp/soft60-editorial.py <<'PY'
-          import math, random
-          from PIL import Image, ImageDraw, ImageFont, ImageFilter
+          cat >/tmp/ritual.py <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import math, random, os
           W,H=1080,1350
-          rng=random.Random(60)
-          img=Image.new('RGB',(W,H))
-          pix=img.load()
-          for y in range(H):
-            for x in range(W):
-              v=max(0,1-math.hypot((x-350)/950,(y-400)/1200))
-              g=rng.randint(-2,2)
-              pix[x,y]=(max(0,int(48+40*v+g)),max(0,int(13+11*v+g)),max(0,int(23+20*v+g)))
-          d=ImageDraw.Draw(img)
-          ivory=(249,238,217); gold=(215,180,119); faint=(150,94,100)
           serif='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
           sans='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-          def font(p,n): return ImageFont.truetype(p,n)
-          def fit(s,maxsize,width,p=serif):
-            for n in range(maxsize,18,-1):
-              f=font(p,n)
-              if d.textlength(s,font=f)<=width: return f
-            raise ValueError(s)
-          def left(s,x,y,n,c,p=serif,width=920):
-            d.text((x,y),s,font=fit(s,n,width,p),fill=c)
-          d.rectangle((56,55,1024,1295),outline=faint,width=2)
-          left('S O F T 6 0',94,97,26,gold,sans)
-          left('SUNDAY  /  SOFT POWER',94,153,23,ivory,sans)
-          d.line((94,210,986,210),fill=faint,width=2)
-          for i,s in enumerate(['Your Sunday','is not a','customer','service desk.']):
-            left(s,92,252+i*116,103,ivory)
-          # A decorative original hotel service bell, illustrated rather than photographed.
-          shadow=Image.new('RGBA',(W,H)); sd=ImageDraw.Draw(shadow)
-          sd.ellipse((462,1055,978,1170),fill=(0,0,0,140))
-          img=Image.alpha_composite(img.convert('RGBA'),shadow.filter(ImageFilter.GaussianBlur(25))).convert('RGB')
-          d=ImageDraw.Draw(img)
-          cx=740; base=1083
-          d.ellipse((518,1066,962,1130),fill=(49,23,28),outline=gold,width=3)
-          d.ellipse((533,1050,947,1106),fill=(138,99,62),outline=(242,213,158),width=3)
-          for y in range(870,1066):
-            half=int(186*math.sqrt(max(0,1-((y-1066)/196)**2)))
-            if half==0: continue
-            for x in range(cx-half,cx+half+1):
-              rel=(x-cx)/half
-              shine=math.exp(-((rel+.36)/.34)**2)
-              shade=.50+.40*shine+.12*(y-870)/196
-              d.point((x,y),fill=tuple(int(k*shade) for k in (238,198,128)))
-          d.line((552,1065,928,1065),fill=(245,219,166),width=5)
-          d.rounded_rectangle((720,848,760,884),radius=10,fill=(157,113,62),outline=gold,width=2)
-          d.ellipse((701,835,779,856),fill=(234,195,125),outline=(247,222,170),width=2)
-          # Small editorial action, separate from the headline.
-          d.line((94,826,430,826),fill=faint,width=2)
-          left('TODAY\'S MOVE',94,849,23,gold,sans,width=340)
-          for i,s in enumerate(['Choose one hour','when you are not','on demand.']):
-            left(s,94,904+i*49,35,ivory,width=395)
-          d.line((94,1188,986,1188),fill=faint,width=2)
-          left('SUBTRACT CHAOS  /  THE DAILY LAWS',94,1217,22,gold,sans)
-          out='public-media/soft60-sunday-not-service-desk-dec06-pm-2026.jpg'
-          img.save(out,'JPEG',quality=94,optimize=True)
-          with Image.open(out) as im:
-            assert im.size==(1080,1350) and im.format=='JPEG'
+          slides=[
+            ('00','THE SUNDAY EVENING EDIT',['Set the table','for tomorrow.'],['Not a weekly overhaul.','Three small things you can','put in place tonight.'],'SWIPE FOR THE THREE-MINUTE RITUAL','sun'),
+            ('01','SPACE',['Leave one','surface clear.'],['Put your journal, tea cup','or whatever you need first','where you can reach it.'],'01 / MAKE THE ROOM EASIER TO LIVE IN','table'),
+            ('02','NOURISHMENT',['Decide on','breakfast.'],['Put a bowl or plate out.','Choose something nourishing','that you actually want to eat.'],'02 / EAT WITH PRESENCE','bowl'),
+            ('03','GENTLE MOVEMENT',['Leave your','shoes by','the door.'],['Make a short walk an option,','not an obligation.','Five minutes can count.'],'03 / GENTLE MOVEMENT','shoe'),
+            ('04','THE INVITATION',['Tomorrow','does not need','a new you.'],['A little less friction is enough.','Save this for next Sunday.'],'SOFT60 / SMALL ACTS OF INTENTION','sun')]
+          for i,(num,kicker,headline,body,footer,shape) in enumerate(slides):
+            dark=i in (0,2,4)
+            bg=(27,43,56) if dark else (237,226,203)
+            fg=(246,237,219) if dark else (32,49,59)
+            accent=(211,177,117) if dark else (117,81,44)
+            line=(91,111,121) if dark else (177,158,128)
+            img=Image.new('RGB',(W,H),bg); px=img.load(); rng=random.Random(60+i)
+            for y in range(H):
+              for x in range(W):
+                v=round(3*math.sin(x/400)*math.cos(y/600))+rng.randrange(-1,2)
+                px[x,y]=tuple(max(0,min(255,c+v)) for c in bg)
+            d=ImageDraw.Draw(img)
+            def text(s,x,y,n,fill,p=serif,limit=895):
+              f=ImageFont.truetype(p,n)
+              while d.textlength(s,font=f)>limit:
+                n-=1; f=ImageFont.truetype(p,n)
+              d.text((x,y),s,font=f,fill=fill)
+            d.rectangle((48,48,1032,1302),outline=line,width=2)
+            text('S O F T 6 0',88,88,27,accent,sans)
+            text(kicker,88,151,26,fg,sans)
+            d.line((88,210,992,210),fill=line,width=2)
+            text(num,875,88,55,accent,serif,115)
+            for j,s in enumerate(headline): text(s,88,255+j*112,99,fg)
+            for j,s in enumerate(body): text(s,92,690+j*54,36,fg,sans)
+            # restrained decorative line drawing, never a fabricated app screen
+            cx,cy=795,1060
+            if shape=='sun':
+              d.arc((cx-105,cy-105,cx+105,cy+105),180,360,fill=accent,width=5)
+              d.line((cx-155,cy,cx+155,cy),fill=accent,width=4)
+              for a in range(205,350,30):
+                rad=math.radians(a)
+                d.line((cx+122*math.cos(rad),cy+122*math.sin(rad),cx+149*math.cos(rad),cy+149*math.sin(rad)),fill=accent,width=3)
+            elif shape=='table':
+              d.line((cx-145,cy,cx+145,cy),fill=accent,width=6)
+              d.line((cx-110,cy,cx-110,cy+88),fill=accent,width=5)
+              d.line((cx+110,cy,cx+110,cy+88),fill=accent,width=5)
+              d.rounded_rectangle((cx-94,cy-38,cx+5,cy-10),radius=4,outline=accent,width=4)
+              d.rounded_rectangle((cx+40,cy-95,cx+103,cy-8),radius=10,outline=accent,width=4)
+              d.arc((cx+92,cy-78,cx+132,cy-30),270,90,fill=accent,width=4)
+            elif shape=='bowl':
+              d.arc((cx-128,cy-92,cx+128,cy+100),0,180,fill=accent,width=6)
+              d.line((cx-128,cy+4,cx+128,cy+4),fill=accent,width=5)
+              d.line((cx-55,cy+105,cx+55,cy+105),fill=accent,width=4)
+            elif shape=='shoe':
+              pts=[(cx-130,cy+50),(cx-118,cy-65),(cx-60,cy-65),(cx-22,cy-5),(cx+65,cy+12),(cx+132,cy+40),(cx+132,cy+66),(cx-130,cy+66),(cx-130,cy+50)]
+              d.line(pts,fill=accent,width=5,joint='curve')
+              for x in range(cx-58,cx+15,23): d.line((x,cy-24,x+15,cy+2),fill=accent,width=3)
+            d.line((88,1185,992,1185),fill=line,width=2)
+            text(footer,88,1210,22,accent,sans)
+            out=f'public-media/soft60-set-the-table-dec06-evening-2026-{i+1}.jpg'
+            img.save(out,'JPEG',quality=93,optimize=True)
+            with Image.open(out) as im: assert im.size==(1080,1350) and im.format=='JPEG'
+            assert os.path.getsize(out)<8000000
           PY
-          python3 /tmp/soft60-editorial.py
-          test -s public-media/soft60-sunday-not-service-desk-dec06-pm-2026.jpg
-      - name: Commit and verify publicly served file
+          python3 /tmp/ritual.py
+      - name: Commit and verify public JPEGs
         shell: bash
         run: |
           set -euo pipefail
-          FILE=public-media/soft60-sunday-not-service-desk-dec06-pm-2026.jpg
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add "$FILE"
-          git commit -m 'media: add Sunday soft power editorial'
+          git add public-media/soft60-set-the-table-dec06-evening-2026-*.jpg
+          git commit -m 'media: Sunday evening set the table ritual'
           git push origin HEAD:social-reel-media
-          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 40 -o /tmp/soft60-check.jpg 'https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@social-reel-media/public-media/soft60-sunday-not-service-desk-dec06-pm-2026.jpg'
-          cmp /tmp/soft60-check.jpg "$FILE"
+          for f in public-media/soft60-set-the-table-dec06-evening-2026-*.jpg; do
+            curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 40 -o /tmp/soft60-check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@social-reel-media/$f"
+            cmp /tmp/soft60-check.jpg "$f"
+          done
