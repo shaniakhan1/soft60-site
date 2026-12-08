@@ -1,4 +1,4 @@
-name: Render Soft60 Sunday evening carousel
+name: Render Soft60 Monday handover
 on:
   push:
     branches: [social-reel-media]
@@ -13,89 +13,72 @@ jobs:
         with:
           ref: social-reel-media
           fetch-depth: 1
-      - name: Render original Sunday ritual
+      - name: Render original workday handover
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p public-media
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          cat >/tmp/ritual.py <<'PY'
+          cat >/tmp/handover.py <<'PY'
           from PIL import Image, ImageDraw, ImageFont
           import math, random, os
           W,H=1080,1350
+          bg=(48,20,36); ink=(51,30,39); paper=(244,233,212); gold=(214,178,123)
+          im=Image.new('RGB',(W,H),bg)
+          d=ImageDraw.Draw(im)
           serif='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
           sans='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-          slides=[
-            ('00','THE SUNDAY EVENING EDIT',['Set the table','for tomorrow.'],['Not a weekly overhaul.','Three small things you can','put in place tonight.'],'SWIPE FOR THE THREE-MINUTE RITUAL','sun'),
-            ('01','SPACE',['Leave one','surface clear.'],['Put your journal, tea cup','or whatever you need first','where you can reach it.'],'01 / MAKE THE ROOM EASIER TO LIVE IN','table'),
-            ('02','NOURISHMENT',['Decide on','breakfast.'],['Put a bowl or plate out.','Choose something nourishing','that you actually want to eat.'],'02 / EAT WITH PRESENCE','bowl'),
-            ('03','GENTLE MOVEMENT',['Leave your','shoes by','the door.'],['Make a short walk an option,','not an obligation.','Five minutes can count.'],'03 / GENTLE MOVEMENT','shoe'),
-            ('04','THE INVITATION',['Tomorrow','does not need','a new you.'],['A little less friction is enough.','Save this for next Sunday.'],'SOFT60 / SMALL ACTS OF INTENTION','sun')]
-          for i,(num,kicker,headline,body,footer,shape) in enumerate(slides):
-            dark=i in (0,2,4)
-            bg=(27,43,56) if dark else (237,226,203)
-            fg=(246,237,219) if dark else (32,49,59)
-            accent=(211,177,117) if dark else (117,81,44)
-            line=(91,111,121) if dark else (177,158,128)
-            img=Image.new('RGB',(W,H),bg); px=img.load(); rng=random.Random(60+i)
-            for y in range(H):
-              for x in range(W):
-                v=round(3*math.sin(x/400)*math.cos(y/600))+rng.randrange(-1,2)
-                px[x,y]=tuple(max(0,min(255,c+v)) for c in bg)
-            d=ImageDraw.Draw(img)
-            def text(s,x,y,n,fill,p=serif,limit=895):
+          bold='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          mono='/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'
+          def txt(s,x,y,n,c,p=sans,maxw=940):
               f=ImageFont.truetype(p,n)
-              while d.textlength(s,font=f)>limit:
-                n-=1; f=ImageFont.truetype(p,n)
-              d.text((x,y),s,font=f,fill=fill)
-            d.rectangle((48,48,1032,1302),outline=line,width=2)
-            text('S O F T 6 0',88,88,27,accent,sans)
-            text(kicker,88,151,26,fg,sans)
-            d.line((88,210,992,210),fill=line,width=2)
-            text(num,875,88,55,accent,serif,115)
-            for j,s in enumerate(headline): text(s,88,255+j*112,99,fg)
-            for j,s in enumerate(body): text(s,92,690+j*54,36,fg,sans)
-            # restrained decorative line drawing, never a fabricated app screen
-            cx,cy=795,1060
-            if shape=='sun':
-              d.arc((cx-105,cy-105,cx+105,cy+105),180,360,fill=accent,width=5)
-              d.line((cx-155,cy,cx+155,cy),fill=accent,width=4)
-              for a in range(205,350,30):
-                rad=math.radians(a)
-                d.line((cx+122*math.cos(rad),cy+122*math.sin(rad),cx+149*math.cos(rad),cy+149*math.sin(rad)),fill=accent,width=3)
-            elif shape=='table':
-              d.line((cx-145,cy,cx+145,cy),fill=accent,width=6)
-              d.line((cx-110,cy,cx-110,cy+88),fill=accent,width=5)
-              d.line((cx+110,cy,cx+110,cy+88),fill=accent,width=5)
-              d.rounded_rectangle((cx-94,cy-38,cx+5,cy-10),radius=4,outline=accent,width=4)
-              d.rounded_rectangle((cx+40,cy-95,cx+103,cy-8),radius=10,outline=accent,width=4)
-              d.arc((cx+92,cy-78,cx+132,cy-30),270,90,fill=accent,width=4)
-            elif shape=='bowl':
-              d.arc((cx-128,cy-92,cx+128,cy+100),0,180,fill=accent,width=6)
-              d.line((cx-128,cy+4,cx+128,cy+4),fill=accent,width=5)
-              d.line((cx-55,cy+105,cx+55,cy+105),fill=accent,width=4)
-            elif shape=='shoe':
-              pts=[(cx-130,cy+50),(cx-118,cy-65),(cx-60,cy-65),(cx-22,cy-5),(cx+65,cy+12),(cx+132,cy+40),(cx+132,cy+66),(cx-130,cy+66),(cx-130,cy+50)]
-              d.line(pts,fill=accent,width=5,joint='curve')
-              for x in range(cx-58,cx+15,23): d.line((x,cy-24,x+15,cy+2),fill=accent,width=3)
-            d.line((88,1185,992,1185),fill=line,width=2)
-            text(footer,88,1210,22,accent,sans)
-            out=f'public-media/soft60-set-the-table-dec06-evening-2026-{i+1}.jpg'
-            img.save(out,'JPEG',quality=93,optimize=True)
-            with Image.open(out) as im: assert im.size==(1080,1350) and im.format=='JPEG'
-            assert os.path.getsize(out)<8000000
+              while d.textlength(s,font=f)>maxw:
+                  n-=1; f=ImageFont.truetype(p,n)
+              d.text((x,y),s,font=f,fill=c)
+          txt('S O F T 6 0',68,60,29,gold,sans)
+          txt('MONDAY / 6 PM',770,66,23,gold,mono,240)
+          d.line((68,120,1012,120),fill=gold,width=2)
+          txt('Your workday',68,152,91,paper,serif)
+          txt('needs a checkout',68,257,91,paper,serif)
+          txt('time.',68,362,91,paper,serif)
+          # A tactile receipt, drawn as an editorial object, not an app screenshot.
+          x0,y0,x1,y1=88,535,992,1210
+          d.rounded_rectangle((x0+9,y0+12,x1+9,y1+12),radius=4,fill=(30,12,23))
+          pts=[(x0,y0),(x1,y0),(x1,y1)]
+          for x in range(x1,x0,-16): pts.extend([(x-8,y1+9),(x-16,y1)])
+          pts.append((x0,y1)); d.polygon(pts,fill=paper)
+          txt('THE 3-MINUTE HANDOVER',128,570,30,ink,bold,825)
+          txt('KEEP THE RECEIPT. LEAVE THE WORK.',128,624,22,ink,mono,825)
+          d.line((128,675,952,675),fill=ink,width=2)
+          rows=[('01','Write down the unfinished task.','One sentence. Not an entire list.'),('02','Give it a time tomorrow.','Put it on the calendar if you need to.'),('03','Close the work tab.','Silence non-urgent work alerts if you can.')]
+          for i,(num,head,sub) in enumerate(rows):
+              y=708+i*139
+              d.rounded_rectangle((128,y+8,178,y+58),radius=5,outline=ink,width=3)
+              txt(num,135,y+19,24,ink,mono,40)
+              txt(head,204,y,37,ink,bold,730)
+              txt(sub,204,y+54,29,ink,sans,730)
+              if i<2:
+                  for xx in range(128,950,18): d.line((xx,y+117,xx+9,y+117),fill=(160,142,125),width=2)
+          d.line((128,1134,952,1134),fill=ink,width=2)
+          txt('SUBTRACT CHAOS / THE DAILY LAWS',128,1154,22,ink,mono,825)
+          txt('Save for the next evening you need a checkout.',68,1274,26,paper,sans,944)
+          out='public-media/soft60-workday-checkout-dec07-evening-2026.jpg'
+          im.save(out,'JPEG',quality=94,optimize=True)
+          with Image.open(out) as f: assert f.size==(1080,1350) and f.format=='JPEG'
+          assert os.path.getsize(out)<8000000
           PY
-          python3 /tmp/ritual.py
-      - name: Commit and verify public JPEGs
+          python3 /tmp/handover.py
+      - name: Commit and verify public media
         shell: bash
         run: |
           set -euo pipefail
+          f=public-media/soft60-workday-checkout-dec07-evening-2026.jpg
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/soft60-set-the-table-dec06-evening-2026-*.jpg
-          git commit -m 'media: Sunday evening set the table ritual'
+          git add "$f"
+          git commit -m 'media: Monday workday checkout ritual'
           git push origin HEAD:social-reel-media
-          for f in public-media/soft60-set-the-table-dec06-evening-2026-*.jpg; do
-            curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 40 -o /tmp/soft60-check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@social-reel-media/$f"
-            cmp /tmp/soft60-check.jpg "$f"
-          done
+          sha=$(git rev-parse HEAD)
+          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -o /tmp/soft60-check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$f"
+          cmp /tmp/soft60-check.jpg "$f"
+          echo "Verified media commit: $sha"
