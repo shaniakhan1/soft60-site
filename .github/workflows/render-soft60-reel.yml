@@ -1,4 +1,4 @@
-name: Render Soft60 Tuesday robe pause
+name: Render Soft60 Tuesday chaos surcharge editorial
 on:
   push:
     branches: [social-reel-media]
@@ -13,72 +13,58 @@ jobs:
         with:
           ref: social-reel-media
           fetch-depth: 1
-      - name: Render original robe ritual sample
+      - name: Render original editorial still
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p public-media /tmp/soft60-tools
-          npm install --prefix /tmp/soft60-tools --no-audit --no-fund ffmpeg-static ffprobe-static
-          mkdir -p /tmp/soft60-bin
-          ln -s /tmp/soft60-tools/node_modules/ffmpeg-static/ffmpeg /tmp/soft60-bin/ffmpeg
-          ln -s "$(node -p "require('/tmp/soft60-tools/node_modules/ffprobe-static').path")" /tmp/soft60-bin/ffprobe
-          export PATH="/tmp/soft60-bin:$PATH"
-          python3 -c 'import PIL, numpy' || python3 -m pip install --user --break-system-packages pillow numpy
-          curl -fLsS --retry 2 -o /tmp/robe-start.wav 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/robeStartTone_686268b1.wav'
-          curl -fLsS --retry 2 -o /tmp/robe-end.wav 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/robeCompleteTone_7d0f942f.wav'
-          cat >/tmp/robe.py <<'PY'
+          mkdir -p public-media
+          python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
+          cat >/tmp/soft60-editorial.py <<'PY'
           from PIL import Image, ImageDraw, ImageFont
-          import numpy as np, math, subprocess
-          W,H=720,1280; fps=24; dur=18
-          serif='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
+          import math, random
+          W,H=1080,1350
+          im=Image.new('RGB',(W,H),'#15264b')
+          d=ImageDraw.Draw(im)
+          cream='#f5e8c9'; blue='#15264b'; red='#ef674b'; pale='#b3bfd8'
           sans='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-          ivory=(251,239,217); gold=(225,188,135)
-          yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
-          proc=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(fps),'-i','-','-i','/tmp/robe-start.wav','-i','/tmp/robe-end.wav','-filter_complex','[1:a]volume=0.65,apad[a];[2:a]volume=0.55,adelay=15000:all=1,apad[b];[a][b]amix=inputs=2:normalize=0[aout]','-map','0:v','-map','[aout]','-t',str(dur),'-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','public-media/soft60-robe-pause-dec08-am-2026.mp4'],stdin=subprocess.PIPE)
-          def centered(d,s,y,size,font,color=ivory):
-              f=ImageFont.truetype(font,size)
-              while d.textlength(s,font=f)>600:
-                  size-=1;f=ImageFont.truetype(font,size)
-              d.text((W/2,y),s,font=f,anchor='mt',fill=color)
-          for i in range(fps*dur):
-              t=i/fps
-              # Slowly moving abstract satin folds, explicitly editorial rather than an app screen.
-              phase=xx/68+yy/260+0.22*np.sin(yy/130)+0.17*t
-              fold=(0.5+0.5*np.sin(phase))**5
-              sheen=np.exp(-((xx-170-70*np.sin(yy/300+t/8))/150)**2)
-              vignette=np.clip(1-0.55*((xx-W/2)/(W/2))**2-0.34*((yy-H/2)/(H/2))**2,0.2,1)
-              lum=(fold*0.65+sheen*0.35)*vignette
-              arr=np.stack([43+66*lum,19+28*lum,40+46*lum],axis=-1).clip(0,255).astype('uint8')
-              im=Image.fromarray(arr);d=ImageDraw.Draw(im)
-              centered(d,'S O F T 6 0   /   R O B E  T H E O R Y',180,19,sans,gold)
-              d.line((84,230,636,230),fill=gold,width=1)
-              if t<6:
-                  lines=['Let your hands rest.','For one moment.']; sub='Set your phone on a surface if you can.'
-              elif t<12:
-                  lines=['Let the fabric','touch your skin.'];sub='Notice its texture. Breathe normally.'
-              else:
-                  lines=['You are not rushing.','You are arriving.'];sub='Carry this pace into your morning.'
-              for j,line in enumerate(lines): centered(d,line,365+j*72,51,serif)
-              centered(d,sub,578,25,sans)
-              # Progress bar stays consistent across segments.
-              d.rounded_rectangle((132,742,588,748),radius=3,fill=(102,67,84))
-              d.rounded_rectangle((132,742,132+max(6,int(456*t/dur)),748),radius=3,fill=gold)
-              centered(d,f'{max(1,math.ceil(dur-t)):02d} SEC',775,23,sans,gold)
-              centered(d,'A SMALL SAMPLE OF THE ROBE RESET',945,19,sans,gold)
-              proc.stdin.write(im.tobytes())
-          proc.stdin.close()
-          assert proc.wait()==0
+          bold='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          serif='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
+          def txt(s,x,y,n=32,font=sans,fill=cream,anchor='lt'):
+              d.text((x,y),s,font=ImageFont.truetype(font,n),fill=fill,anchor=anchor)
+          txt('SOFT60',76,78,31,bold)
+          txt('THE MONEY EDIT   /   01',1004,83,23,sans,pale,'rt')
+          d.line((76,143,1004,143),fill=pale,width=2)
+          txt('HOW MUCH DID',76,207,70,bold)
+          txt('CHAOS',72,296,158,bold)
+          txt('COST YOU',76,470,101,bold)
+          txt('this week?',78,587,93,serif)
+          # Oversized luggage-tag graphic, editorial illustration (not an app screen).
+          tag=Image.new('RGBA',(850,315),(0,0,0,0));td=ImageDraw.Draw(tag)
+          td.polygon([(0,0),(704,0),(850,157),(704,314),(0,314)],fill=cream)
+          td.ellipse((737,138,775,176),fill=blue)
+          td.text((42,40),'THE CHAOS',font=ImageFont.truetype(bold,55),fill=blue)
+          td.text((42,115),'SURCHARGE',font=ImageFont.truetype(bold,70),fill=blue)
+          td.line((42,215,670,215),fill=blue,width=2)
+          td.text((42,239),'LAST-MINUTE  /  RUSH  /  REPEAT',font=ImageFont.truetype(sans,26),fill=blue)
+          tag=tag.rotate(-6,resample=Image.Resampling.BICUBIC,expand=True)
+          im.paste(tag,(76,728),tag)
+          d=ImageDraw.Draw(im)
+          txt('Find one cost that a little more space',76,1136,34,sans)
+          txt('could help you avoid next week.',76,1181,34,sans)
+          d.line((76,1250,1004,1250),fill=pale,width=2)
+          txt('RICH GRANDMA ENERGY',76,1281,23,bold,pale)
+          txt('SUBTRACT CHAOS',1004,1281,23,bold,pale,'rt')
+          im.save('public-media/soft60-chaos-surcharge-dec08-pm-2026.jpg',quality=94,subsampling=0,optimize=True)
           PY
-          python3 /tmp/robe.py
-          f=public-media/soft60-robe-pause-dec08-am-2026.mp4
-          ffprobe -v error -show_entries stream=codec_name,width,height,pix_fmt:format=duration,size -of json "$f"
-          test -s "$f"
+          python3 /tmp/soft60-editorial.py
+          f=public-media/soft60-chaos-surcharge-dec08-pm-2026.jpg
+          python3 -c "from PIL import Image; import os; p='$f'; im=Image.open(p); assert im.format=='JPEG' and im.size==(1080,1350) and os.path.getsize(p)<8000000; print(im.size, os.path.getsize(p))"
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
           git add "$f"
-          git commit -m 'media: Tuesday robe pause original Reel'
+          git commit -m 'media: Tuesday original chaos surcharge editorial'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
-          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -o /tmp/soft60-check.mp4 "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$f"
-          cmp /tmp/soft60-check.mp4 "$f"
+          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -o /tmp/soft60-check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$f"
+          cmp /tmp/soft60-check.jpg "$f"
           echo "Verified media commit: $sha"
