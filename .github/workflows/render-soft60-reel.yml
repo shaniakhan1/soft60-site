@@ -1,4 +1,4 @@
-name: Render Soft60 Tuesday chaos surcharge editorial
+name: Render Soft60 Tuesday evening forecast ritual
 on:
   push:
     branches: [social-reel-media]
@@ -13,58 +13,95 @@ jobs:
         with:
           ref: social-reel-media
           fetch-depth: 1
-      - name: Render original editorial still
+      - name: Render and verify original editorial carousel
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p public-media
+          mkdir -p public-media/2026-12-08-evening
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          cat >/tmp/soft60-editorial.py <<'PY'
+          cat >/tmp/soft60-night.py <<'PY'
           from PIL import Image, ImageDraw, ImageFont
-          import math, random
+          import os
           W,H=1080,1350
-          im=Image.new('RGB',(W,H),'#15264b')
-          d=ImageDraw.Draw(im)
-          cream='#f5e8c9'; blue='#15264b'; red='#ef674b'; pale='#b3bfd8'
+          ink='#24241e'; paper='#f2ecd9'; orange='#bc3c24'; pale='#e9a28a'
           sans='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
           bold='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
           serif='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
-          def txt(s,x,y,n=32,font=sans,fill=cream,anchor='lt'):
-              d.text((x,y),s,font=ImageFont.truetype(font,n),fill=fill,anchor=anchor)
-          txt('SOFT60',76,78,31,bold)
-          txt('THE MONEY EDIT   /   01',1004,83,23,sans,pale,'rt')
-          d.line((76,143,1004,143),fill=pale,width=2)
-          txt('HOW MUCH DID',76,207,70,bold)
-          txt('CHAOS',72,296,158,bold)
-          txt('COST YOU',76,470,101,bold)
-          txt('this week?',78,587,93,serif)
-          # Oversized luggage-tag graphic, editorial illustration (not an app screen).
-          tag=Image.new('RGBA',(850,315),(0,0,0,0));td=ImageDraw.Draw(tag)
-          td.polygon([(0,0),(704,0),(850,157),(704,314),(0,314)],fill=cream)
-          td.ellipse((737,138,775,176),fill=blue)
-          td.text((42,40),'THE CHAOS',font=ImageFont.truetype(bold,55),fill=blue)
-          td.text((42,115),'SURCHARGE',font=ImageFont.truetype(bold,70),fill=blue)
-          td.line((42,215,670,215),fill=blue,width=2)
-          td.text((42,239),'LAST-MINUTE  /  RUSH  /  REPEAT',font=ImageFont.truetype(sans,26),fill=blue)
-          tag=tag.rotate(-6,resample=Image.Resampling.BICUBIC,expand=True)
-          im.paste(tag,(76,728),tag)
-          d=ImageDraw.Draw(im)
-          txt('Find one cost that a little more space',76,1136,34,sans)
-          txt('could help you avoid next week.',76,1181,34,sans)
-          d.line((76,1250,1004,1250),fill=pale,width=2)
-          txt('RICH GRANDMA ENERGY',76,1281,23,bold,pale)
-          txt('SUBTRACT CHAOS',1004,1281,23,bold,pale,'rt')
-          im.save('public-media/soft60-chaos-surcharge-dec08-pm-2026.jpg',quality=94,subsampling=0,optimize=True)
+          folder='public-media/2026-12-08-evening'
+          def page(i,bg,fg,accent):
+              im=Image.new('RGB',(W,H),bg); d=ImageDraw.Draw(im)
+              def t(s,x,y,n=38,f=sans,c=fg,a='lt'):
+                  font=ImageFont.truetype(f,n)
+                  assert d.textlength(s,font=font)<=940, s
+                  d.text((x,y),s,font=font,fill=c,anchor=a)
+              t('SOFT60',72,67,29,bold)
+              t('THE NIGHT EDIT  /  04',1008,72,24,sans,fg,'rt')
+              d.line((72,134,1008,134),fill=fg,width=2)
+              d.line((72,1240,1008,1240),fill=fg,width=2)
+              t('SUBTRACT CHAOS',72,1271,23,bold)
+              t(f'0{i} / 04',1008,1271,23,bold,fg,'rt')
+              return im,d,t
+          def save(im,i):
+              p=f'{folder}/forecast-ritual-{i:02}.jpg'
+              im.save(p,quality=94,subsampling=0,optimize=True)
+              assert Image.open(p).size==(1080,1350) and os.path.getsize(p)<8000000
+          im,d,t=page(1,orange,paper,pale)
+          t('STOP HAVING',70,216,89,bold)
+          t("TOMORROW’S",70,327,101,bold)
+          t('ARGUMENT',70,450,113,bold)
+          t('tonight.',73,583,137,serif)
+          # Two outlined speech bubbles, intentionally empty.
+          d.rounded_rectangle((95,790,625,1015),radius=52,outline=paper,width=6)
+          d.line((174,1013,132,1084,248,1013),fill=paper,width=6,joint='curve')
+          d.rounded_rectangle((475,866,985,1091),radius=52,fill=paper)
+          d.polygon([(890,1080),(951,1152),(815,1080)],fill=paper)
+          t('A 2-minute ritual for a conversation',72,1165,32,sans)
+          t("that hasn’t happened.",72,1205,29,sans)
+          save(im,1)
+          im,d,t=page(2,paper,ink,orange)
+          t('01',72,205,42,bold,orange)
+          t('What actually',72,282,83,serif)
+          t('happened?',72,385,98,serif)
+          t('Write one fact. No interpretation.',72,540,38,sans)
+          d.rectangle((72,660,1008,950),outline=ink,width=3)
+          t('THE FACT',110,699,25,bold,orange)
+          t('“She hasn’t replied.”',110,786,58,serif)
+          t('Not: “She must be upset with me.”',72,1050,36,sans)
+          save(im,2)
+          im,d,t=page(3,ink,paper,pale)
+          t('02',72,205,42,bold,pale)
+          t('What did you',72,282,83,serif)
+          t('add to the story?',72,385,79,serif)
+          t('Name the prediction as a prediction.',72,540,36,sans)
+          d.rectangle((72,660,1008,950),outline=paper,width=3)
+          t('THE FORECAST',110,699,25,bold,pale)
+          t('“I’m imagining',110,782,62,serif)
+          t('she is angry.”',110,862,62,serif)
+          t('A possibility is not a receipt.',72,1050,40,sans)
+          save(im,3)
+          im,d,t=page(4,paper,ink,orange)
+          t('03',72,205,42,bold,orange)
+          t('Decide what',72,282,86,serif)
+          t('requires action.',72,385,86,serif)
+          t('If nothing is urgent, choose one',72,540,38,sans)
+          t('reasonable next move tomorrow.',72,590,38,sans)
+          d.rectangle((72,698,1008,975),fill=orange)
+          t('THE NEXT MOVE',110,737,25,bold,paper)
+          t('“I’ll check in tomorrow',110,815,52,serif,paper)
+          t('if I still need an answer.”',110,880,52,serif,paper)
+          t('No need to finish the conversation',72,1060,37,sans)
+          t('in your head tonight.',72,1110,37,sans)
+          save(im,4)
           PY
-          python3 /tmp/soft60-editorial.py
-          f=public-media/soft60-chaos-surcharge-dec08-pm-2026.jpg
-          python3 -c "from PIL import Image; import os; p='$f'; im=Image.open(p); assert im.format=='JPEG' and im.size==(1080,1350) and os.path.getsize(p)<8000000; print(im.size, os.path.getsize(p))"
+          python3 /tmp/soft60-night.py
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add "$f"
-          git commit -m 'media: Tuesday original chaos surcharge editorial'
+          git add public-media/2026-12-08-evening
+          git commit -m 'media: Tuesday evening forecast ritual carousel'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
-          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -o /tmp/soft60-check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$f"
-          cmp /tmp/soft60-check.jpg "$f"
+          for f in public-media/2026-12-08-evening/*.jpg; do
+            curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -o /tmp/soft60-check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$f"
+            cmp /tmp/soft60-check.jpg "$f"
+          done
           echo "Verified media commit: $sha"
