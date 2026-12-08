@@ -17,7 +17,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p public-media
+          mkdir -p public-media /tmp/soft60-tools
+          npm install --prefix /tmp/soft60-tools --no-audit --no-fund ffmpeg-static ffprobe-static
+          mkdir -p /tmp/soft60-bin
+          ln -s /tmp/soft60-tools/node_modules/ffmpeg-static/ffmpeg /tmp/soft60-bin/ffmpeg
+          ln -s "$(node -p "require('/tmp/soft60-tools/node_modules/ffprobe-static').path")" /tmp/soft60-bin/ffprobe
+          export PATH="/tmp/soft60-bin:$PATH"
           python3 -c 'import PIL, numpy' || python3 -m pip install --user --break-system-packages pillow numpy
           curl -fLsS --retry 2 -o /tmp/robe-start.wav 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/robeStartTone_686268b1.wav'
           curl -fLsS --retry 2 -o /tmp/robe-end.wav 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/robeCompleteTone_7d0f942f.wav'
@@ -48,7 +53,7 @@ jobs:
               centered(d,'S O F T 6 0   /   R O B E  T H E O R Y',180,19,sans,gold)
               d.line((84,230,636,230),fill=gold,width=1)
               if t<6:
-                  lines=['Put your phone down.','For one moment.']; sub='Let your hands rest.'
+                  lines=['Let your hands rest.','For one moment.']; sub='Set your phone on a surface if you can.'
               elif t<12:
                   lines=['Let the fabric','touch your skin.'];sub='Notice its texture. Breathe normally.'
               else:
