@@ -18,7 +18,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p public-media
-          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null
+          mkdir -p /tmp/soft60-tools /tmp/soft60-bin
+          npm install --prefix /tmp/soft60-tools --no-audit --no-fund ffmpeg-static ffprobe-static
+          ln -s /tmp/soft60-tools/node_modules/ffmpeg-static/ffmpeg /tmp/soft60-bin/ffmpeg
+          ln -s "$(node -p "require('/tmp/soft60-tools/node_modules/ffprobe-static').path")" /tmp/soft60-bin/ffprobe
+          export PATH="/tmp/soft60-bin:$PATH"
+          ffmpeg -version
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
           curl -fLsS --retry 2 --max-time 90 -o /tmp/soft60-ambient.mp3 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/brown-noise_d8042810.mp3'
           cat >/tmp/soft60-three.py <<'PY'
