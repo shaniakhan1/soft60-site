@@ -1,4 +1,4 @@
-name: Render Soft60 Wednesday evening good glass ritual
+name: Render Soft60 Thursday morning three still things
 on:
   push:
     branches: [social-reel-media]
@@ -13,87 +13,71 @@ jobs:
         with:
           ref: social-reel-media
           fetch-depth: 1
-      - name: Render and verify three editorial slides
+      - name: Render and verify original grounding Reel
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p public-media
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          cat >/tmp/soft60-glass.py <<'PY'
+          curl -fLsS --retry 2 --max-time 90 -o /tmp/soft60-ambient.mp3 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/brown-noise_d8042810.mp3'
+          cat >/tmp/soft60-three.py <<'PY'
           from PIL import Image, ImageDraw, ImageFont
-          import os
-          W,H=1080,1350
-          cobalt='#243c87'; cream='#f8ebc5'; dark='#202641'; coral='#bf4b37'; light='#e6d29e'
+          import math, subprocess
+          W,H=720,1280
+          fps,dur=24,18
           serif='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
           italic='/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf'
           sans='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-          bold='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
-          def canvas(bg,fg,n):
+          cream='#f7e6c6'; pale='#d6b493'; bg='#213f3b'; coral='#df9c78'
+          out='public-media/soft60-three-still-things-dec10-am-2026.mp4'
+          proc=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s','720x1280','-r',str(fps),'-i','-','-stream_loop','-1','-i','/tmp/soft60-ambient.mp3','-map','0:v','-map','1:a','-af','volume=0.25,afade=t=in:d=0.5,afade=t=out:st=16:d=2','-t',str(dur),'-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart',out],stdin=subprocess.PIPE)
+          def txt(d,s,y,size,font=serif,color=cream):
+              f=ImageFont.truetype(font,size)
+              while d.textlength(s,font=f)>580:
+                  size-=1; f=ImageFont.truetype(font,size)
+              assert size>=19
+              d.text((360,y),s,font=f,anchor='mt',fill=color)
+          for i in range(fps*dur):
+              t=i/fps; stage=min(2,int(t//6))
               im=Image.new('RGB',(W,H),bg); d=ImageDraw.Draw(im)
-              def t(s,x,y,size=40,font=sans,color=fg,anchor='lt',width=936):
-                  f=ImageFont.truetype(font,size)
-                  while d.textlength(s,font=f)>width and size>20:
-                      size-=1; f=ImageFont.truetype(font,size)
-                  assert d.textlength(s,font=f)<=width,s
-                  d.text((x,y),s,font=f,fill=color,anchor=anchor)
-              t('SOFT60',72,65,29,bold)
-              t('THE GOOD GLASS / '+n,1008,70,24,sans,fg,'rt')
-              d.line((72,132,1008,132),fill=fg,width=2)
-              d.line((72,1233,1008,1233),fill=fg,width=2)
-              t('EAT WITH PRESENCE',72,1270,23,bold)
-              t(n+' / 03',1008,1270,23,sans,fg,'rt')
-              return im,d,t
-          def glass(d,x,y,s,fg,water):
-              def pt(a,b): return (round(x+a*s),round(y+b*s))
-              d.polygon([pt(24,100),pt(276,100),pt(253,245),pt(220,288),pt(150,306),pt(80,288),pt(47,245)],fill=water)
-              d.line([pt(5,0),pt(30,205),pt(52,254),pt(88,290),pt(150,310),pt(212,290),pt(248,254),pt(270,205),pt(295,0)],fill=fg,width=max(2,round(5*s)),joint='curve')
-              d.ellipse([pt(5,-13),pt(295,15)],outline=fg,width=max(2,round(4*s)))
-              d.line([pt(150,310),pt(150,412)],fill=fg,width=max(2,round(6*s)))
-              d.ellipse([pt(64,403),pt(236,425)],outline=fg,width=max(2,round(4*s)))
-              for a in [65,105,150,195,235]:
-                  d.line([pt(a,22),pt(150+(a-150)*.64,240)],fill=fg,width=max(1,round(2*s)))
-          def save(im,n):
-              p='public-media/soft60-good-glass-dec09-evening-2026-'+n+'.jpg'
-              im.save(p,quality=94,subsampling=0,optimize=True)
-              assert Image.open(p).size==(1080,1350) and os.path.getsize(p)<8000000
-          im,d,t=canvas(cobalt,cream,'01')
-          t('Use the good glass',72,216,91,serif)
-          t('on a Wednesday.',72,333,96,italic)
-          d.ellipse((275,530,805,1105),outline=light,width=2)
-          d.ellipse((303,558,777,1077),outline=light,width=2)
-          glass(d,390,606,1,cream,'#435da1')
-          t('A ritual for an ordinary evening.',540,1150,36,sans,cream,'mt')
-          save(im,'01')
-          im,d,t=canvas(cream,dark,'02')
-          t('No occasion',72,224,115,serif)
-          t('required.',72,359,125,italic)
-          d.rounded_rectangle((72,560,1008,1055),radius=6,fill=cobalt)
-          for y,n,h,sub in [(610,'01','Pour something you enjoy.','Water counts.'),(755,'02','Sit somewhere comfortable.','Even if only for five minutes.'),(900,'03','Put the phone face down.','Let this be the only thing you do.')]:
-              t(n,112,y,34,bold,cream)
-              t(h,205,y,42,serif,cream,width=755)
-              t(sub,205,y+62,29,sans,light,width=755)
-          t('Five minutes. Nothing to earn.',72,1142,41,italic)
-          save(im,'02')
-          im,d,t=canvas(coral,cream,'03')
-          t('If you only use',72,225,92,serif)
-          t('the beautiful things',72,336,91,serif)
-          t('for other people,',72,449,93,serif)
-          t('when do you get',72,620,95,italic)
-          t('to live with them?',72,740,93,italic)
-          d.line((72,920,1008,920),fill=cream,width=2)
-          t('Tomorrow, do it again.',72,990,48,bold)
-          t('Save this for an ordinary night.',72,1070,39,sans)
-          save(im,'03')
+              txt(d,'S O F T 6 0  /  THE MORNING EDIT',178,19,sans,pale)
+              d.line((84,228,636,228),fill=pale,width=1)
+              if stage==0:
+                  lines=['Before the next email,','find one still thing.']; sub='A wall. A cup. Anything in sight.'
+              elif stage==1:
+                  lines=['Find a second','still thing.']; sub='Let your eyes rest there for a moment.'
+              else:
+                  lines=['Now find a third.','You can take your time.']; sub='Keep breathing at your own pace.'
+              for j,line in enumerate(lines): txt(d,line,300+j*75,50,serif if j==0 else italic)
+              txt(d,sub,490,24,sans)
+              for k,x in enumerate([180,360,540]):
+                  active=k==stage; done=k<stage
+                  radius=43+int(5*math.sin((t%6)/6*math.pi)) if active else 38
+                  d.ellipse((x-radius,670-radius,x+radius,670+radius),outline=cream if active else pale,width=2)
+                  if active or done:
+                      r=12 if active else 8
+                      d.ellipse((x-r,670-r,x+r,670+r),fill=coral if active else pale)
+                  txt(d,'',750,20,sans)
+              d.rounded_rectangle((120,810,600,816),radius=3,fill='#55746a')
+              d.rounded_rectangle((120,810,120+max(6,int(480*t/dur)),816),radius=3,fill=coral)
+              txt(d,f'{max(1,math.ceil(dur-t)):02d} SECONDS',845,22,sans,pale)
+              txt(d,'THREE STILL THINGS',930,23,sans,pale)
+              if i==0: im.save('/tmp/soft60-first-frame.jpg')
+              proc.stdin.write(im.tobytes())
+          proc.stdin.close()
+          assert proc.wait()==0
           PY
-          python3 /tmp/soft60-glass.py
+          python3 /tmp/soft60-three.py
+          f=public-media/soft60-three-still-things-dec10-am-2026.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,pix_fmt:format=duration,size -of json "$f"
+          test -s "$f"
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/soft60-good-glass-dec09-evening-2026-*.jpg
-          git commit -m 'media: Wednesday evening good glass ritual'
+          git add "$f"
+          git commit -m 'media: Thursday morning three still things Reel'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
-          for p in public-media/soft60-good-glass-dec09-evening-2026-*.jpg; do
-            curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -o /tmp/soft60-check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$p"
-            cmp /tmp/soft60-check.jpg "$p"
-          done
+          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -o /tmp/soft60-check.mp4 "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$f"
+          cmp /tmp/soft60-check.mp4 "$f"
           echo "Verified media commit: $sha"
