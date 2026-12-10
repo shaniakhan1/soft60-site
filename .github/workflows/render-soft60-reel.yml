@@ -1,4 +1,4 @@
-name: Render Soft60 Thursday morning three still things
+name: Render Soft60 Thursday identity editorial
 on:
   push:
     branches: [social-reel-media]
@@ -13,76 +13,55 @@ jobs:
         with:
           ref: social-reel-media
           fetch-depth: 1
-      - name: Render and verify original grounding Reel
+      - name: Render and verify editorial JPEG
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p public-media
-          mkdir -p /tmp/soft60-tools /tmp/soft60-bin
-          npm install --prefix /tmp/soft60-tools --no-audit --no-fund ffmpeg-static ffprobe-static
-          ln -s /tmp/soft60-tools/node_modules/ffmpeg-static/ffmpeg /tmp/soft60-bin/ffmpeg
-          ln -s "$(node -p "require('/tmp/soft60-tools/node_modules/ffprobe-static').path")" /tmp/soft60-bin/ffprobe
-          export PATH="/tmp/soft60-bin:$PATH"
-          ffmpeg -version
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          curl -fLsS --retry 2 --max-time 90 -o /tmp/soft60-ambient.mp3 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/brown-noise_d8042810.mp3'
-          cat >/tmp/soft60-three.py <<'PY'
+          cat >/tmp/soft60-receipt.py <<'PY'
           from PIL import Image, ImageDraw, ImageFont
-          import math, subprocess
-          W,H=720,1280
-          fps,dur=24,18
-          serif='/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
-          italic='/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf'
-          sans='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-          cream='#f7e6c6'; pale='#d6b493'; bg='#213f3b'; coral='#df9c78'
-          out='public-media/soft60-three-still-things-dec10-am-2026.mp4'
-          proc=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s','720x1280','-r',str(fps),'-i','-','-stream_loop','-1','-i','/tmp/soft60-ambient.mp3','-map','0:v','-map','1:a','-af','volume=0.25,afade=t=in:d=0.5,afade=t=out:st=16:d=2','-t',str(dur),'-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart',out],stdin=subprocess.PIPE)
-          def txt(d,s,y,size,font=serif,color=cream):
-              f=ImageFont.truetype(font,size)
-              while d.textlength(s,font=f)>580:
-                  size-=1; f=ImageFont.truetype(font,size)
-              assert size>=19
-              d.text((360,y),s,font=f,anchor='mt',fill=color)
-          for i in range(fps*dur):
-              t=i/fps; stage=min(2,int(t//6))
-              im=Image.new('RGB',(W,H),bg); d=ImageDraw.Draw(im)
-              txt(d,'S O F T 6 0  /  THE MORNING EDIT',178,19,sans,pale)
-              d.line((84,228,636,228),fill=pale,width=1)
-              if stage==0:
-                  lines=['Before the next email,','find one still thing.']; sub='A wall. A cup. Anything in sight.'
-              elif stage==1:
-                  lines=['Find a second','still thing.']; sub='Let your eyes rest there for a moment.'
-              else:
-                  lines=['Now find a third.','You can take your time.']; sub='Keep breathing at your own pace.'
-              for j,line in enumerate(lines): txt(d,line,300+j*75,50,serif if j==0 else italic)
-              txt(d,sub,490,24,sans)
-              for k,x in enumerate([180,360,540]):
-                  active=k==stage; done=k<stage
-                  radius=43+int(5*math.sin((t%6)/6*math.pi)) if active else 38
-                  d.ellipse((x-radius,670-radius,x+radius,670+radius),outline=cream if active else pale,width=2)
-                  if active or done:
-                      r=12 if active else 8
-                      d.ellipse((x-r,670-r,x+r,670+r),fill=coral if active else pale)
-                  txt(d,'',750,20,sans)
-              d.rounded_rectangle((120,810,600,816),radius=3,fill='#55746a')
-              d.rounded_rectangle((120,810,120+max(6,int(480*t/dur)),816),radius=3,fill=coral)
-              txt(d,f'{max(1,math.ceil(dur-t)):02d} SECONDS',845,22,sans,pale)
-              txt(d,'THREE STILL THINGS',930,23,sans,pale)
-              if i==0: im.save('/tmp/soft60-first-frame.jpg')
-              proc.stdin.write(im.tobytes())
-          proc.stdin.close()
-          assert proc.wait()==0
+          import os
+          W,H=1080,1350
+          bg='#3E1834'; cream='#FAEBCF'; ink='#3E1834'; accent='#E5A5B5'
+          im=Image.new('RGB',(W,H),bg); d=ImageDraw.Draw(im)
+          base='/usr/share/fonts/truetype/dejavu/'
+          def t(x,y,s,z,font='DejaVuSans.ttf',color=cream):
+              f=ImageFont.truetype(base+font,z); box=d.textbbox((x,y),s,font=f,anchor='lt'); assert box[0]>=0 and box[2]<W-40 and box[3]<H-20,(s,box); d.text((x,y),s,font=f,fill=color,anchor='lt')
+          t(76,66,'S O F T 6 0',25,'DejaVuSans-Bold.ttf');t(707,68,'THE IDENTITY EDIT',24,color=accent)
+          d.line((76,119,1004,119),fill=accent,width=2)
+          t(76,160,'Your vision board',82,'DejaVuSerif.ttf');t(76,256,'needs a receipt.',88,'DejaVuSerif-Italic.ttf')
+          x0,y0,x1,y1=108,418,972,1094
+          d.rectangle((x0+9,y0+12,x1+9,y1+10),fill='#281024');d.rectangle((x0,y0,x1,y1),fill=cream)
+          for x in range(x0,x1,32): d.polygon([(x,y1),(x+16,y1+13),(x+32,y1)],fill=cream)
+          t(150,460,'TODAY / IDENTITY PROOF',26,'DejaVuSansMono-Bold.ttf',ink)
+          d.line((150,514,930,514),fill=ink,width=2)
+          t(150,552,'01   THE VISION',24,'DejaVuSansMono.ttf',ink)
+          t(150,604,'A woman who has time.',45,'DejaVuSerif.ttf',ink)
+          for x in range(150,930,20): d.line((x,685,x+10,685),fill=ink,width=1)
+          t(150,727,'02   THE RECEIPT',24,'DejaVuSansMono.ttf',ink)
+          t(150,779,'I protected 20 minutes',45,'DejaVuSerif.ttf',ink)
+          t(150,837,'on my calendar today.',45,'DejaVuSerif.ttf',ink)
+          d.line((150,926,930,926),fill=ink,width=2)
+          t(150,964,'ONE REAL ACTION > ANOTHER PIN',25,'DejaVuSansMono-Bold.ttf',ink)
+          t(76,1167,'Pick one image. Give it one real action today.',35,'DejaVuSans.ttf')
+          d.line((76,1230,1004,1230),fill=accent,width=2)
+          t(76,1262,'SOFT IDENTITY PROOF',24,'DejaVuSans-Bold.ttf',accent);t(689,1262,'RICH GRANDMA ENERGY',23,color=accent)
+          out='public-media/soft60-vision-receipt-dec10-pm-2026.jpg'
+          im.save(out,quality=95,subsampling=0)
+          check=Image.open(out); assert check.size==(1080,1350) and check.format=='JPEG'; check.verify()
           PY
-          python3 /tmp/soft60-three.py
-          f=public-media/soft60-three-still-things-dec10-am-2026.mp4
-          ffprobe -v error -show_entries stream=codec_name,width,height,pix_fmt:format=duration,size -of json "$f"
+          python3 /tmp/soft60-receipt.py
+          f=public-media/soft60-vision-receipt-dec10-pm-2026.jpg
           test -s "$f"
+          test "$(stat -c%s "$f")" -lt 8000000
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
           git add "$f"
-          git commit -m 'media: Thursday morning three still things Reel'
+          git commit -m 'media: Thursday vision board receipt editorial'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
-          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -o /tmp/soft60-check.mp4 "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$f"
-          cmp /tmp/soft60-check.mp4 "$f"
+          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -D /tmp/soft60-headers -o /tmp/soft60-check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$f"
+          grep -i 'content-type: image/jpeg' /tmp/soft60-headers
+          cmp /tmp/soft60-check.jpg "$f"
           echo "Verified media commit: $sha"
