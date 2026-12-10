@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zbS/ZeMD/2Nr7oaUAq1qG0gCuubNw1MdCzMsSxqR2n0='; style-src 'sha256-AdfCVk1jnYUfMID9X41d9y2hF2z0mrcAxnqo3/js2j8='; connect-src https://app.frequencyplanner.com; form-action 'none'; base-uri 'none'"><meta name="theme-color" content="#faf4e9"><title>Going Soft | Soft60 Day One</title><style>
+:root{color-scheme:light;--paper:#faf4e9;--ink:#301c29;--wine:#552538;--muted:#67535d;--line:#d9c7bc;--gold:#f3dc9e}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 system-ui,sans-serif}a{color:var(--wine);text-underline-offset:.2em}
+header,main,footer{width:min(100% - 2rem,42rem);margin:auto}header{border-bottom:1px solid var(--line);padding:1.3rem 0;margin-bottom:2rem}main{padding-bottom:2rem}
+.brand{font-size:.89rem;letter-spacing:.23em;font-weight:800;text-decoration:none}.kicker{margin:0 0 .55rem;font-size:.76rem;letter-spacing:.17em;text-transform:uppercase;font-weight:750;color:var(--wine)}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.04;margin:.2em 0 .35em;letter-spacing:-.035em}h1{font-size:clamp(2.6rem,10vw,5.4rem);max-width:13ch}h1 em{color:var(--wine)}h2{font-size:clamp(1.9rem,6vw,3rem)}
+.lede{max-width:47ch;color:var(--muted);margin-bottom:1.4rem}.card{border-radius:1.25rem;padding:clamp(1rem,5vw,2rem);margin:0 0 .9rem}.signup{background:#fffaf2;border:1px solid var(--line)}
+.practice{background:var(--wine);color:#fffaf0}.practice .kicker,.practice a{color:var(--gold)}ol{padding-left:1.35rem;margin-bottom:0}li+li{margin-top:.55rem}
+label.email{font-weight:700}input[type=email]{display:block;width:100%;min-width:0;min-height:3.1rem;margin:.25rem 0 .8rem;padding:.65rem .8rem;border:1px solid #9d828e;border-radius:.6rem;font:inherit;background:#fff;color:var(--ink)}
+.check{display:grid;grid-template-columns:1.35rem 1fr;gap:.5rem;align-items:start;font-size:.92rem}.check input{margin:.26rem 0 0;accent-color:var(--wine);width:1.09rem;height:1.09rem}
+button{display:block;background:var(--wine);color:white;border:0;border-radius:2rem;padding:.7rem 1.15rem;font:inherit;font-weight:750;min-height:3rem;cursor:pointer;margin-top:.9rem}button:disabled{opacity:.65;cursor:wait}
+#status,#confirm-status{margin:.65rem 0 0;color:var(--wine);font-weight:650}#status:empty,#confirm-status:empty{display:none}[hidden]{display:none!important}
+:focus-visible{outline:3px solid #9c541b;outline-offset:4px}footer{border-top:1px solid var(--line);padding:1rem 0 2rem;color:var(--muted);font-size:.87rem}
+@media(max-width:30rem){button{width:100%}header{margin-bottom:1.4rem}}
+</style></head>
+<body><header><a class="brand" href="https://soft60.app/" aria-label="Soft60 home">SOFT60</a></header><main>
+<p class="kicker">January 1 · The Going Soft Reset</p>
+<h1>Imagine changing your life by <em>doing less.</em></h1>
+<p class="lede">No two-hour routine. No starting over on Monday. Just one thing you can come back to tomorrow.</p>
+<section class="card signup" id="signup-panel" aria-labelledby="signup-heading">
+<h2 id="signup-heading">Go soft with us.</h2>
+<p>No card. No app trial. The practice is yours to try today.</p>
+<p id="closed-notice" hidden>Email signup has closed. You can still do the practice below.</p>
+<form id="day-one-form" >
+<label for="email" class="email">Email address</label><input id="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false">
+<label class="check"><input type="checkbox" id="consent" required><span>Email me the Soft60 January 1 start link. This does not sign me up for other marketing.</span></label>
+<label class="check"><input type="checkbox" id="age18" required><span>I am 18 or older.</span></label>
+<button id="signup-button" type="submit">Send me Day One</button>
+</form>
+<p id="status" role="status" aria-live="polite"></p><a id="practice-link" href="#practice" hidden>Try your practice now ↓</a>
+<noscript><p>Email signup needs JavaScript. You can still try the practice below.</p></noscript>
+</section>
+<section class="card signup" id="confirm-panel" data-enabled="true" tabindex="-1" aria-labelledby="confirm-heading" hidden>
+<h2 id="confirm-heading">Confirm your email.</h2><p>This only adds you to the January 1 start email.</p><button id="confirm-button" type="button">Confirm Day One</button><p id="confirm-status" role="status" aria-live="polite"></p>
+</section>
+<section class="card practice" id="practice" aria-labelledby="practice-heading">
+<p class="kicker">A practice to try today</p><h2 id="practice-heading">Take one thing off the list.</h2>
+<ol><li>Take a ten-minute walk, or spend a few minutes moving gently in a way that feels right for you.</li><li>When you’re done, name one unnecessary thing you can take off today’s list. Don’t fill the space it leaves.</li></ol>
+</section></main>
+<footer><a href="https://app.frequencyplanner.com/">Already a member? Open Soft60</a> · <a href="https://soft60.app/privacy/">Privacy</a> · <a href="mailto:hello@frequencyplanner.com">Contact</a></footer>
+<script>
+(() => {
+  const el = (id) => document.getElementById(id);
+  const form = el('day-one-form');
+  const confirmPanel = el('confirm-panel');
+  const confirmButton = el('confirm-button');
+  const signupPanel = el('signup-panel');
+  const params = new URLSearchParams(location.hash.slice(1));
+  const token = params.get('confirm');
+  const publicSite = true;
+  if (typeof window !== 'undefined' && window.top !== window.self) {
+    signupPanel.hidden = true;
+    return;
+  }
+  if (publicSite && Date.now() >= 1798783200000) {
+    form.hidden = true;
+    el('closed-notice').hidden = false;
+  }
+  if (token) {
+    history.replaceState(null, '', location.pathname);
+    if (confirmPanel.dataset.enabled === 'true' &&
+        (!publicSite || Date.now() < 1798812000000)) {
+      confirmPanel.hidden = false;
+      signupPanel.hidden = true;
+      confirmPanel.focus();
+    } else {
+      el('status').textContent = 'January email confirmation has closed. You can still do the practice below.';
+    }
+  }
+  const send = async (path, input) => {
+    const response = await fetch('https://app.frequencyplanner.com' + path, {
+      method: 'POST', credentials: 'omit', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(input), cache: 'no-store', referrerPolicy: 'no-referrer'
+    });
+    return response.ok;
+  };
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = el('signup-button');
+    const status = el('status');
+    button.disabled = true;
+    status.textContent = 'Saving your request…';
+    let ok = false;
+    try {
+      ok = await send('/api/going-soft/day-one', {
+        email: el('email').value,
+        consent: el('consent').checked,
+        age18: el('age18').checked,
+        source: new URLSearchParams(location.search).get('source')
+      });
+    } catch (_) {}
+    button.disabled = false;
+    if (!ok) {
+      status.textContent = 'We couldn’t save your request right now. Try again later. The practice is still yours below.';
+      return;
+    }
+    form.reset();
+    status.textContent = 'If this address isn’t already signed up, look for a confirmation email. Your practice is ready below.';
+    el('practice-link').hidden = false;
+  });
+  confirmButton.addEventListener('click', async () => {
+    confirmButton.disabled = true;
+    const status = el('confirm-status');
+    status.textContent = 'Checking your link…';
+    let ok = false;
+    try {
+      ok = await send('/api/going-soft/day-one/confirm', { token });
+    } catch (_) {}
+    if (ok) {
+      status.textContent = 'You’re on the list for the January 1 start link. Your practice is below.';
+      confirmButton.hidden = true;
+      return;
+    }
+    confirmButton.disabled = false;
+    status.textContent = 'This link couldn’t be confirmed. Use the original email link or request a new one later.';
+  });
+})();
+</script></body></html>
