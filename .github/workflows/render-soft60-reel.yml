@@ -1,4 +1,4 @@
-name: Render Soft60 Friday morning
+name: Render Soft60 Friday afternoon
 on:
   push:
     branches: [social-reel-media]
@@ -12,60 +12,51 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render original fifteen-second grounding reel
+      - name: Render original editorial and verify public JPEG
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p public-media /tmp/frames
+          mkdir -p public-media
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          command -v ffmpeg >/dev/null || { npm install --prefix /tmp/soft60-tools ffmpeg-static; export PATH="/tmp/soft60-tools/node_modules/ffmpeg-static:$PATH"; }
-          curl -fLsS --retry 3 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/pink-noise_3d3801f1.mp3' -o /tmp/pink.mp3
-          cat >/tmp/render.py <<'PY'
+          cat >/tmp/editorial.py <<'PY'
           from PIL import Image, ImageDraw, ImageFont
-          W,H=720,1280
+          W,H=1080,1350
+          blue='#232F73'; pink='#F4D5C8'; black='#252A36'; cream='#FFF3E4'
+          im=Image.new('RGB',(W,H),pink); d=ImageDraw.Draw(im)
           F='/usr/share/fonts/truetype/dejavu/'
-          paper='#F5E6C9'; ink='#222622'; red='#B72B32'; blue='#283A80'
-          scenes=[
-            (3,red,paper,['Stop reading','the room.'],['15 seconds to come','back to yourself.']),
-            (4,paper,ink,['Feel the floor.'],['Place both feet down.','Notice where they meet it.']),
-            (4,blue,paper,['Let your hands','rest.'],['No need to hold anything.','Breathe at your own pace.']),
-            (4,paper,ink,['You are in','the room, too.'],['Notice how you feel.','Carry on when you are ready.'])
-          ]
-          start=0
-          for idx,(duration,bg,fg,lines,sub) in enumerate(scenes):
-              for i in range(duration*20):
-                  im=Image.new('RGB',(W,H),bg); d=ImageDraw.Draw(im)
-                  def t(x,y,s,z,face='DejaVuSans.ttf',color=fg):
-                      font=ImageFont.truetype(F+face,z)
-                      b=d.textbbox((x,y),s,font=font,anchor='lt')
-                      assert b[2]<W-55 and b[3]<1120,(s,b)
-                      d.text((x,y),s,font=font,fill=color,anchor='lt')
-                  t(58,140,'S O F T 6 0',27,'DejaVuSans-Bold.ttf')
-                  d.line((58,192,655,192),fill=fg,width=2)
-                  t(58,235,'THE FRIDAY PAUSE / 0'+str(idx+1),24,'DejaVuSansMono.ttf')
-                  for j,s in enumerate(lines): t(58,345+j*91,s,73,'DejaVuSerif.ttf' if j==0 else 'DejaVuSerif-Italic.ttf')
-                  d.line((58,580,655,580),fill=fg,width=2)
-                  for j,s in enumerate(sub): t(58,632+j*52,s,34)
-                  # Editorial timer, not a simulated app screen
-                  d.rectangle((58,810,655,821),outline=fg,width=2)
-                  d.rectangle((58,810,58+int(597*(i+1)/(duration*20)),821),fill=fg)
-                  t(58,854,f'{duration-i//20:02d} SEC',28,'DejaVuSansMono.ttf')
-                  t(58,1000,'RICH GRANDMA ENERGY',21,'DejaVuSans-Bold.ttf')
-                  im.save(f'/tmp/frames/{start+i:04d}.jpg',quality=91)
-              start+=duration*20
+          def text(x,y,s,size,face='DejaVuSans.ttf',color=blue):
+              font=ImageFont.truetype(F+face,size)
+              b=d.textbbox((x,y),s,font=font,anchor='lt')
+              assert b[2]<=1018 and b[3]<=1300,(s,b)
+              d.text((x,y),s,font=font,fill=color,anchor='lt')
+          text(64,62,'S O F T 6 0',34,'DejaVuSans-Bold.ttf')
+          text(650,72,'THE SOCIAL EDIT / 01',23,'DejaVuSansMono.ttf')
+          d.line((64,126,1016,126),fill=blue,width=3)
+          text(64,181,'Being easygoing',94,'DejaVuSerif.ttf')
+          text(64,300,'does not mean',94,'DejaVuSerif.ttf')
+          text(64,420,'having no taste.',94,'DejaVuSerif-Italic.ttf')
+          d.rectangle((64,602,1016,1110),fill=blue)
+          text(104,643,'TONIGHT, TRY THIS',30,'DejaVuSans-Bold.ttf',cream)
+          d.line((104,703,976,703),fill=pink,width=2)
+          text(104,752,'“I’d rather go here.”',59,'DejaVuSerif.ttf',cream)
+          text(104,850,'Say what you actually prefer',40,'DejaVuSans.ttf',cream)
+          text(104,910,'before you say “anything is fine.”',40,'DejaVuSans.ttf',cream)
+          text(104,1020,'A SMALL PRACTICE IN SOFT POWER',25,'DejaVuSansMono.ttf',pink)
+          d.line((64,1196,1016,1196),fill=blue,width=3)
+          text(64,1230,'RICH GRANDMA ENERGY',27,'DejaVuSans-Bold.ttf')
+          text(760,1233,'01 / PREFERENCE',22,'DejaVuSansMono.ttf')
+          im.save('public-media/soft60-preference-dec11-pm-2026.jpg',quality=94,optimize=True)
           PY
-          python3 /tmp/render.py
-          out=public-media/soft60-friday-pause-dec11-am-2026.mp4
-          ffmpeg -v error -y -framerate 20 -i /tmp/frames/%04d.jpg -i /tmp/pink.mp3 -t 15 -af 'volume=0.3,afade=t=in:d=0.4,afade=t=out:st=14.4:d=0.6' -c:v libx264 -pix_fmt yuv420p -crf 21 -c:a aac -b:a 128k -movflags +faststart "$out"
-          ffmpeg -v error -i "$out" -f null -
-          test "$(stat -c%s "$out")" -gt 10000
+          python3 /tmp/editorial.py
+          out=public-media/soft60-preference-dec11-pm-2026.jpg
+          python3 -c "from PIL import Image; im=Image.open('$out'); assert im.size==(1080,1350); im.verify()"
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
           git add "$out"
-          git commit -m 'media: original Friday morning grounding reel'
+          git commit -m 'media: original Friday preference editorial'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
-          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 45 -D /tmp/headers -o /tmp/check.mp4 "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$out"
-          grep -i 'content-type: video/mp4' /tmp/headers
-          cmp /tmp/check.mp4 "$out"
+          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 45 -D /tmp/headers -o /tmp/check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$out"
+          grep -i 'content-type: image/jpeg' /tmp/headers
+          cmp /tmp/check.jpg "$out"
           echo "Verified media commit: $sha"
