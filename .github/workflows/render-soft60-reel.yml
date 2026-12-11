@@ -1,4 +1,4 @@
-name: Render Soft60 Thursday identity editorial
+name: Render Soft60 evening edition
 on:
   push:
     branches: [social-reel-media]
@@ -13,55 +13,57 @@ jobs:
         with:
           ref: social-reel-media
           fetch-depth: 1
-      - name: Render and verify editorial JPEG
+      - name: Render and verify three editorial slides
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p public-media
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          cat >/tmp/soft60-receipt.py <<'PY'
+          cat >/tmp/soft60-evening.py <<'PY'
           from PIL import Image, ImageDraw, ImageFont
           import os
           W,H=1080,1350
-          bg='#3E1834'; cream='#FAEBCF'; ink='#3E1834'; accent='#E5A5B5'
-          im=Image.new('RGB',(W,H),bg); d=ImageDraw.Draw(im)
-          base='/usr/share/fonts/truetype/dejavu/'
-          def t(x,y,s,z,font='DejaVuSans.ttf',color=cream):
-              f=ImageFont.truetype(base+font,z); box=d.textbbox((x,y),s,font=f,anchor='lt'); assert box[0]>=0 and box[2]<W-40 and box[3]<H-20,(s,box); d.text((x,y),s,font=f,fill=color,anchor='lt')
-          t(76,66,'S O F T 6 0',25,'DejaVuSans-Bold.ttf');t(707,68,'THE IDENTITY EDIT',24,color=accent)
-          d.line((76,119,1004,119),fill=accent,width=2)
-          t(76,160,'Your vision board',82,'DejaVuSerif.ttf');t(76,256,'needs a receipt.',88,'DejaVuSerif-Italic.ttf')
-          x0,y0,x1,y1=108,418,972,1094
-          d.rectangle((x0+9,y0+12,x1+9,y1+10),fill='#281024');d.rectangle((x0,y0,x1,y1),fill=cream)
-          for x in range(x0,x1,32): d.polygon([(x,y1),(x+16,y1+13),(x+32,y1)],fill=cream)
-          t(150,460,'TODAY / IDENTITY PROOF',26,'DejaVuSansMono-Bold.ttf',ink)
-          d.line((150,514,930,514),fill=ink,width=2)
-          t(150,552,'01   THE VISION',24,'DejaVuSansMono.ttf',ink)
-          t(150,604,'A woman who has time.',45,'DejaVuSerif.ttf',ink)
-          for x in range(150,930,20): d.line((x,685,x+10,685),fill=ink,width=1)
-          t(150,727,'02   THE RECEIPT',24,'DejaVuSansMono.ttf',ink)
-          t(150,779,'I protected 20 minutes',45,'DejaVuSerif.ttf',ink)
-          t(150,837,'on my calendar today.',45,'DejaVuSerif.ttf',ink)
-          d.line((150,926,930,926),fill=ink,width=2)
-          t(150,964,'ONE REAL ACTION > ANOTHER PIN',25,'DejaVuSansMono-Bold.ttf',ink)
-          t(76,1167,'Pick one image. Give it one real action today.',35,'DejaVuSans.ttf')
-          d.line((76,1230,1004,1230),fill=accent,width=2)
-          t(76,1262,'SOFT IDENTITY PROOF',24,'DejaVuSans-Bold.ttf',accent);t(689,1262,'RICH GRANDMA ENERGY',23,color=accent)
-          out='public-media/soft60-vision-receipt-dec10-pm-2026.jpg'
-          im.save(out,quality=95,subsampling=0)
-          check=Image.open(out); assert check.size==(1080,1350) and check.format=='JPEG'; check.verify()
+          F='/usr/share/fonts/truetype/dejavu/'
+          paper='#F4E9D5'; ink='#262A24'; red='#B42D2B'; olive='#364538'
+          def render(n,bg,fg,accent,head,lines,sub,foot):
+              im=Image.new('RGB',(W,H),bg); d=ImageDraw.Draw(im)
+              def t(x,y,s,z,face='DejaVuSans.ttf',color=fg):
+                  font=ImageFont.truetype(F+face,z)
+                  b=d.textbbox((x,y),s,font=font,anchor='lt')
+                  assert b[2]<=W-65 and b[3]<=H-30,(s,b)
+                  d.text((x,y),s,font=font,fill=color,anchor='lt')
+              t(75,64,'S O F T 6 0',26,'DejaVuSans-Bold.ttf')
+              t(690,66,'THE EVENING EDIT',25,color=accent)
+              d.line((75,119,1005,119),fill=accent,width=2)
+              t(75,160,head,28,'DejaVuSans-Bold.ttf',accent)
+              for i,l in enumerate(lines):
+                  t(75,240+i*107,l,75,'DejaVuSerif.ttf' if i<len(lines)-1 else 'DejaVuSerif-Italic.ttf')
+              d.line((75,720,1005,720),fill=accent,width=2)
+              for i,l in enumerate(sub):
+                  t(75,770+i*62,l,41)
+              d.rectangle((75,1095,1005,1170),outline=accent,width=2)
+              t(100,1117,foot,28,'DejaVuSansMono.ttf',accent)
+              d.line((75,1240,1005,1240),fill=accent,width=2)
+              t(75,1270,'RICH GRANDMA ENERGY',22,'DejaVuSans-Bold.ttf')
+              t(905,1265,f'0{n} / 03',22)
+              out=f'public-media/soft60-evening-edition-dec10-2026-{n}.jpg'
+              im.save(out,quality=95,subsampling=0)
+              check=Image.open(out); assert check.size==(W,H) and check.format=='JPEG'; check.verify()
+          render(1,olive,paper,'#D9BD89','THE LAST FIVE MINUTES',['You do not need','a full report on','everyone else’s','life tonight.'],['Give the last five minutes','of your evening back to yourself.'],'TURN THE PAGE  →')
+          render(2,paper,ink,red,'01 / CLOSE THE EDITION',['Choose what','gets the last','word tonight.'],['Close the feed. Read one page','of something you chose, rather','than something served to you.'],'FIVE MINUTES / NO CATCHING UP')
+          render(3,red,paper,paper,'02 / YOUR OWN EDITION',['What did you','notice in your','own life today?'],['Write one detail you want to keep.','A smell. A conversation. A small','thing you would otherwise forget.'],'ONE LINE IS ENOUGH.')
           PY
-          python3 /tmp/soft60-receipt.py
-          f=public-media/soft60-vision-receipt-dec10-pm-2026.jpg
-          test -s "$f"
-          test "$(stat -c%s "$f")" -lt 8000000
+          python3 /tmp/soft60-evening.py
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add "$f"
-          git commit -m 'media: Thursday vision board receipt editorial'
+          git add public-media/soft60-evening-edition-dec10-2026-*.jpg
+          git commit -m 'media: Thursday evening edition carousel'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
-          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -D /tmp/soft60-headers -o /tmp/soft60-check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$f"
-          grep -i 'content-type: image/jpeg' /tmp/soft60-headers
-          cmp /tmp/soft60-check.jpg "$f"
+          for f in public-media/soft60-evening-edition-dec10-2026-*.jpg; do
+            test "$(stat -c%s "$f")" -lt 8000000
+            curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 30 -D /tmp/headers -o /tmp/check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$f"
+            grep -i 'content-type: image/jpeg' /tmp/headers
+            cmp /tmp/check.jpg "$f"
+          done
           echo "Verified media commit: $sha"
