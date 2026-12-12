@@ -1,4 +1,4 @@
-name: Render Soft60 Saturday morning
+name: Render Soft60 first pin - actual app tour
 on:
   push:
     branches: [social-reel-media]
@@ -12,70 +12,89 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render and verify Saturday shoulder practice
+      - name: Render authentic app tour
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p public-media /tmp/frames
+          mkdir -p public-media /tmp/frames /tmp/shots
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
           if ! command -v ffmpeg >/dev/null; then
             npm install --prefix /tmp/soft60-tools ffmpeg-static
             export PATH="/tmp/soft60-tools/node_modules/ffmpeg-static:$PATH"
           fi
-          curl -fLsS --retry 3 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/shower_soundscape_v3_17045740.mp3' -o /tmp/sound.mp3
+          # Read existing published founder screenshots, no generation service calls.
+          curl -fLsS --retry 3 'https://v3b.fal.media/files/b/0ab2fc64/sO_fn-AuAOF872R-l28xs_IMG_5172%281%29.jpg' -o /tmp/shots/path.jpg
+          curl -fLsS --retry 3 'https://v3b.fal.media/files/b/0ab2fc64/wgQxl3wvwz60CrHqYbs_d_IMG_5173%281%29.jpg' -o /tmp/shots/restore.jpg
+          curl -fLsS --retry 3 'https://v3b.fal.media/files/b/0ab2fc65/aGKWeh3lUgpI2hjL2LhOt_IMG_5178%281%29.jpg' -o /tmp/shots/suite.jpg
+          curl -fLsS --retry 3 'https://v3b.fal.media/files/b/0ab2fc65/PwbmxXuxYd4RL3iEUdPGr_IMG_5176%281%29.jpg' -o /tmp/shots/money.jpg
+          curl -fLsS --retry 3 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/audio/private-suite/volume-one/one-decision-is-enough-v1.mp3' -o /tmp/voice.mp3
           cat >/tmp/render.py <<'PY'
-          from PIL import Image, ImageDraw, ImageFont
+          from PIL import Image,ImageDraw,ImageFont,ImageOps
           import math
           W,H=720,1280
           F='/usr/share/fonts/truetype/dejavu/'
-          bg='#182B45'; cream='#FFF0D4'; coral='#FFB093'; gold='#E4B971'
-          for i in range(360):
+          cream='#F9E9CE'; plum='#351B32'; brass='#D9B878'
+          assets={k:ImageOps.exif_transpose(Image.open('/tmp/shots/'+k+'.jpg')).convert('RGB') for k in ('path','restore','suite','money')}
+          for k,im in assets.items():
+              assert im.width>=500 and im.height>=800,(k,im.size)
+          chapters=[
+            (0,2.7,None,'WAIT. ALL OF THIS','IS IN ONE APP?',None,'#351B32'),
+            (2.7,7,'path','01 / TODAY’S PATH','A rhythm for your day.','Morning to evening.','#4B292B'),
+            (7,11.3,'restore','02 / RESTORE','A room for right now.','Guided reset practices.','#24463F'),
+            (11.3,15.6,'suite','03 / PRIVATE SUITE','Four rooms. One voice.','Original audio with Shania.','#351B32'),
+            (15.6,20,'money','04 / MONEY PRACTICE','Move money on purpose.','Small financial choices.','#714238'),
+            (20,24,None,'60 DAYS.','A DIFFERENT RHYTHM.','Explore Soft60. 7-day trial in bio.','#351B32')]
+          def text(d,x,y,s,z,face='DejaVuSans.ttf',color=cream):
+              f=ImageFont.truetype(F+face,z)
+              b=d.textbbox((x,y),s,font=f,anchor='lt')
+              assert b[0]>=0 and b[2]<=650 and b[3]<=1110,(s,b)
+              d.text((x,y),s,font=f,fill=color,anchor='lt')
+          for i in range(480):
               sec=i/20
-              im=Image.new('RGB',(W,H),bg); d=ImageDraw.Draw(im)
-              def t(x,y,s,z,face='DejaVuSans.ttf',color=cream):
-                  f=ImageFont.truetype(F+face,z)
-                  b=d.textbbox((x,y),s,font=f,anchor='lt')
-                  assert b[2]<=666 and b[3]<=1100,(s,b)
-                  d.text((x,y),s,font=f,fill=color,anchor='lt')
-              t(58,130,'S O F T 6 0',28,'DejaVuSans-Bold.ttf')
-              d.line((58,184,662,184),fill=gold,width=2)
-              if sec<3:
-                  lines=['Your shoulders','are not earrings.']; sub=['Give them 15 seconds.']
-                  lift=22
-              elif sec<8:
-                  lines=['Let them','settle.']; sub=['Let your arms hang comfortably.','No need to force anything.']
-                  lift=22*(1-min(1,(sec-3)/3))
-              elif sec<13:
-                  lines=['Uncurl your','fingers.']; sub=['Let your hands rest.','Breathe normally.']
-                  lift=0
+              st,en,key,label,heading,sub,bg=next(c for c in chapters if c[0]<=sec<c[1])
+              im=Image.new('RGB',(W,H),bg);d=ImageDraw.Draw(im)
+              text(d,54,128,'S O F T 6 0',28,'DejaVuSans-Bold.ttf',brass)
+              d.line((54,180,646,180),fill=brass,width=2)
+              if key:
+                  text(d,54,211,label,23,'DejaVuSans-Bold.ttf',brass)
+                  text(d,54,257,heading,35,'DejaVuSerif.ttf')
+                  text(d,54,310,sub,26)
+                  # Present the actual original screen without fabricating UI.
+                  a=assets[key]
+                  ratio=min(390/a.width,618/a.height)
+                  sw,sh=round(a.width*ratio),round(a.height*ratio)
+                  shot=a.resize((sw,sh),Image.Resampling.LANCZOS)
+                  x=(W-sw)//2
+                  y=370+round(10*(1-min(1,(sec-st)*3)))
+                  d.rounded_rectangle((x-8,y-8,x+sw+8,y+sh+8),radius=16,fill=brass)
+                  im.paste(shot,(x,y))
+                  text(d,54,1015,'ACTUAL SOFT60 SCREEN / PRODUCT TOUR',19,'DejaVuSansMono.ttf',brass)
               else:
-                  lines=['Leave them','down there.']; sub=['Notice how you feel.','Repeat whenever you like.']
-                  lift=0
-              for j,s in enumerate(lines): t(58,245+j*82,s,60,'DejaVuSerif.ttf' if j==0 else 'DejaVuSerif-Italic.ttf')
-              # Editorial line drawing, not an app screen
-              d.ellipse((310,465,410,565),outline=cream,width=5)
-              d.line((340,565,340,610),fill=cream,width=5); d.line((380,565,380,610),fill=cream,width=5)
-              yy=int(660-lift)
-              d.line([(340,605),(292,yy),(220,yy+18),(185,yy+85)],fill=coral,width=7,joint='curve')
-              d.line([(380,605),(428,yy),(500,yy+18),(535,yy+85)],fill=coral,width=7,joint='curve')
-              for x in [240,480]:
-                  d.line((x,yy-75,x,yy-20),fill=gold,width=4)
-                  d.line([(x-13,yy-34),(x,yy-20),(x+13,yy-34)],fill=gold,width=4)
-              for j,s in enumerate(sub): t(58,820+j*45,s,29)
-              d.rectangle((58,975,662,986),outline=gold,width=2)
-              d.rectangle((58,975,58+int(604*(i+1)/360),986),fill=gold)
-              t(58,1020,'SATURDAY / THE SOFT RESET',22,'DejaVuSansMono.ttf')
+                  text(d,54,325,label,51,'DejaVuSerif.ttf')
+                  text(d,54,415,heading,47,'DejaVuSerif-Italic.ttf')
+                  if sub:
+                      text(d,54,600,'Explore the 7-day trial',36,'DejaVuSerif.ttf')
+                      text(d,54,653,'at the profile link.',36,'DejaVuSerif.ttf')
+                      text(d,54,820,'SOFT60.APP',30,'DejaVuSans-Bold.ttf',brass)
+                  else:
+                      text(d,54,610,'Daily rituals. Real choices.',34)
+                      text(d,54,664,'Private meditations.',34)
+                      text(d,54,925,'THE ACTUAL APP / SWIPE INTO SOFT60',20,'DejaVuSansMono.ttf',brass)
+              d.rectangle((54,1072,646,1080),outline=brass,width=2)
+              d.rectangle((54,1072,54+round(592*(i+1)/480),1080),fill=brass)
               im.save(f'/tmp/frames/{i:04d}.jpg',quality=92)
+              if i in [0,64,151,238,325,425]:
+                  im.resize((540,960)).save(f'public-media/soft60-pin1-dec12-preview-{i:03d}.jpg',quality=82)
           PY
           python3 /tmp/render.py
-          out=public-media/soft60-shoulders-dec12-am-2026.mp4
-          ffmpeg -v error -y -framerate 20 -i /tmp/frames/%04d.jpg -stream_loop -1 -i /tmp/sound.mp3 -t 18 -af 'volume=0.4,afade=t=in:d=0.4,afade=t=out:st=17.2:d=0.8' -c:v libx264 -pix_fmt yuv420p -crf 20 -c:a aac -b:a 128k -movflags +faststart "$out"
+          out=public-media/soft60-pin1-authentic-tour-dec12-2026.mp4
+          ffmpeg -v error -y -framerate 20 -i /tmp/frames/%04d.jpg -i /tmp/voice.mp3 -t 24 -af 'afade=t=in:d=0.2,afade=t=out:st=22.5:d=1.5' -c:v libx264 -pix_fmt yuv420p -crf 20 -c:a aac -b:a 128k -movflags +faststart "$out"
           ffmpeg -v error -i "$out" -f null -
           test "$(stat -c%s "$out")" -gt 10000
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add "$out"
-          git commit -m 'media: Saturday shoulder release reel'
+          git add "$out" public-media/soft60-pin1-dec12-preview-*.jpg
+          git commit -m 'media: first pin authentic app tour December 12'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 45 -D /tmp/headers -o /tmp/check.mp4 "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$out"
