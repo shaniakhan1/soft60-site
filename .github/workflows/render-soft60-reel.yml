@@ -1,4 +1,4 @@
-name: Render Soft60 first pin - actual app tour
+name: Render Saturday Soft60 money practice
 on:
   push:
     branches: [social-reel-media]
@@ -12,92 +12,62 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render authentic app tour
+      - name: Render and verify carousel
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p public-media /tmp/frames /tmp/shots
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          if ! command -v ffmpeg >/dev/null; then
-            npm install --prefix /tmp/soft60-tools ffmpeg-static
-            export PATH="/tmp/soft60-tools/node_modules/ffmpeg-static:$PATH"
-          fi
-          # Read existing published founder screenshots, no generation service calls.
-          curl -fLsS --retry 3 'https://v3b.fal.media/files/b/0ab2fc64/sO_fn-AuAOF872R-l28xs_IMG_5172%281%29.jpg' -o /tmp/shots/path.jpg
-          curl -fLsS --retry 3 'https://v3b.fal.media/files/b/0ab2fc64/wgQxl3wvwz60CrHqYbs_d_IMG_5173%281%29.jpg' -o /tmp/shots/restore.jpg
-          curl -fLsS --retry 3 'https://v3b.fal.media/files/b/0ab2fc65/aGKWeh3lUgpI2hjL2LhOt_IMG_5178%281%29.jpg' -o /tmp/shots/suite.jpg
-          curl -fLsS --retry 3 'https://v3b.fal.media/files/b/0ab2fc65/PwbmxXuxYd4RL3iEUdPGr_IMG_5176%281%29.jpg' -o /tmp/shots/money.jpg
-          curl -fLsS --retry 3 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/audio/private-suite/volume-one/one-decision-is-enough-v1.mp3' -o /tmp/voice.mp3
           cat >/tmp/render.py <<'PY'
-          from PIL import Image,ImageDraw,ImageFont,ImageOps
-          import math
-          W,H=720,1280
+          from PIL import Image,ImageDraw,ImageFont
+          import os
+          W,H=1080,1350
           F='/usr/share/fonts/truetype/dejavu/'
-          cream='#F9E9CE'; plum='#351B32'; brass='#D9B878'
-          assets={k:ImageOps.exif_transpose(Image.open('/tmp/shots/'+k+'.jpg')).convert('RGB') for k in ('path','restore','suite','money')}
-          for k,im in assets.items():
-              assert im.width>=500 and im.height>=800,(k,im.size)
-          chapters=[
-            (0,2.7,None,'WAIT. ALL OF THIS','IS IN ONE APP?',None,'#351B32'),
-            (2.7,7,'path','01 / TODAY’S PATH','A rhythm for your day.','Morning to evening.','#4B292B'),
-            (7,11.3,'restore','02 / RESTORE','A room for right now.','Guided reset practices.','#24463F'),
-            (11.3,15.6,'suite','03 / PRIVATE SUITE','Four rooms. One voice.','Original audio with Shania.','#351B32'),
-            (15.6,20,'money','04 / MONEY PRACTICE','Move money on purpose.','Small financial choices.','#714238'),
-            (20,24,None,'60 DAYS.','A DIFFERENT RHYTHM.','Explore Soft60. 7-day trial in bio.','#351B32')]
-          def text(d,x,y,s,z,face='DejaVuSans.ttf',color=cream):
-              f=ImageFont.truetype(F+face,z)
-              b=d.textbbox((x,y),s,font=f,anchor='lt')
-              assert b[0]>=0 and b[2]<=650 and b[3]<=1110,(s,b)
-              d.text((x,y),s,font=f,fill=color,anchor='lt')
-          for i in range(480):
-              sec=i/20
-              st,en,key,label,heading,sub,bg=next(c for c in chapters if c[0]<=sec<c[1])
-              im=Image.new('RGB',(W,H),bg);d=ImageDraw.Draw(im)
-              text(d,54,128,'S O F T 6 0',28,'DejaVuSans-Bold.ttf',brass)
-              d.line((54,180,646,180),fill=brass,width=2)
-              if key:
-                  text(d,54,211,label,23,'DejaVuSans-Bold.ttf',brass)
-                  text(d,54,257,heading,35,'DejaVuSerif.ttf')
-                  text(d,54,310,sub,26)
-                  # Present the actual original screen without fabricating UI.
-                  a=assets[key]
-                  ratio=min(390/a.width,618/a.height)
-                  sw,sh=round(a.width*ratio),round(a.height*ratio)
-                  shot=a.resize((sw,sh),Image.Resampling.LANCZOS)
-                  x=(W-sw)//2
-                  y=370+round(10*(1-min(1,(sec-st)*3)))
-                  d.rounded_rectangle((x-8,y-8,x+sw+8,y+sh+8),radius=16,fill=brass)
-                  im.paste(shot,(x,y))
-                  text(d,54,1015,'ACTUAL SOFT60 SCREEN / PRODUCT TOUR',19,'DejaVuSansMono.ttf',brass)
-              else:
-                  text(d,54,325,label,51,'DejaVuSerif.ttf')
-                  text(d,54,415,heading,43,'DejaVuSerif-Italic.ttf')
-                  if sub:
-                      text(d,54,600,'Explore the 7-day trial',36,'DejaVuSerif.ttf')
-                      text(d,54,653,'at the profile link.',36,'DejaVuSerif.ttf')
-                      text(d,54,820,'SOFT60.APP',30,'DejaVuSans-Bold.ttf',brass)
-                  else:
-                      text(d,54,610,'Daily rituals. Real choices.',34)
-                      text(d,54,664,'Private meditations.',34)
-                      text(d,54,925,'THE ACTUAL APP / LOOK INSIDE SOFT60',20,'DejaVuSansMono.ttf',brass)
-              d.rectangle((54,1072,646,1080),outline=brass,width=2)
-              d.rectangle((54,1072,54+round(592*(i+1)/480),1080),fill=brass)
-              im.save(f'/tmp/frames/{i:04d}.jpg',quality=92)
-              if i in [0,64,151,238,325,425]:
-                  im.resize((540,960)).save(f'public-media/soft60-pin1-dec12-preview-{i:03d}.jpg',quality=82)
+          blue='#193A92'; ink='#1C2240'; paper='#F9EFBC'; red='#A92F39'; pale='#F5F2EB'
+          O='public-media/2026-12-12-cart'
+          os.makedirs(O,exist_ok=True)
+          def font(n,style='sans'):
+           return ImageFont.truetype(F+{'sans':'DejaVuSans.ttf','bold':'DejaVuSans-Bold.ttf','serif':'DejaVuSerif.ttf','italic':'DejaVuSerif-Italic.ttf','mono':'DejaVuSansMono.ttf'}[style],n)
+          def t(d,x,y,s,n,style='sans',color=ink):
+           f=font(n,style); b=d.textbbox((x,y),s,font=f,anchor='lt'); assert b[0]>=0 and b[2]<=1010 and b[3]<=1290,(s,b); d.text((x,y),s,font=f,fill=color,anchor='lt')
+          def line(d,x,y,x2,c):d.line((x,y,x2,y),fill=c,width=3)
+          def base(bg,fg,num):
+           im=Image.new('RGB',(W,H),bg);d=ImageDraw.Draw(im)
+           t(d,75,70,'S O F T 6 0',29,'bold',fg);t(d,845,73,'0'+str(num)+' / 03',22,'mono',fg);line(d,75,130,1005,fg)
+           line(d,75,1200,1005,fg);t(d,75,1230,'RICH GRANDMA ENERGY / MONEY IS A FREQUENCY',22,'mono',fg)
+           return im,d
+          def save(im,i):im.save(f'{O}/soft60-cart-dec12-{i:02}.jpg',quality=94,subsampling=0)
+          im,d=base(blue,paper,1)
+          t(d,75,190,'THE SATURDAY MONEY EDIT',27,'mono',paper)
+          for y,s in [(290,'Your shopping'),(390,'cart is not a'),(490,'mood report.')]:t(d,75,y,s,80,'serif',paper)
+          d.rounded_rectangle((75,685,1005,1080),radius=24,fill=paper)
+          t(d,115,730,'BEFORE YOU CHECK OUT',29,'bold',blue);line(d,115,800,965,blue)
+          for y,s in [(850,'What did you want before'),(908,'you opened the shopping app?')]:t(d,115,y,s,41,'serif',ink)
+          t(d,115,1010,'SWIPE FOR THE 2-MINUTE PRACTICE',23,'mono',red);save(im,1)
+          im,d=base(paper,blue,2)
+          t(d,75,195,'01 / NAME THE WANT',26,'mono',blue)
+          for y,s in [(270,'What was missing'),(356,'before you started'),(442,'scrolling?')]:t(d,75,y,s,65,'serif',ink)
+          for i,(a,b) in enumerate([('REST','Take ten quiet minutes.'),('NOVELTY','Go somewhere different tomorrow.'),('CONVENIENCE','Remove one unnecessary errand.')]):
+           y=610+i*174
+           line(d,75,y,1005,blue);t(d,75,y+28,a,30,'bold',blue);t(d,75,y+78,b,37,'sans',ink)
+          save(im,2)
+          im,d=base(pale,red,3)
+          t(d,75,190,'02 / GIVE THE CART A NIGHT OFF',25,'mono',red)
+          for y,s in [(295,'Leave it there.'),(390,'Decide tomorrow.')]:t(d,75,y,s,73,'serif',ink)
+          d.rounded_rectangle((75,565,1005,1020),radius=24,fill=blue)
+          for y,s in [(630,'Still want it?'),(700,'Check your budget.'),(770,'Choose without rushing.')]:t(d,115,y,s,50,'serif',paper)
+          t(d,115,910,'A PAUSE IS NOT A NO.',30,'bold',paper)
+          t(d,75,1100,'SAVE FOR YOUR NEXT LATE-NIGHT CART.',25,'mono',red);save(im,3)
           PY
           python3 /tmp/render.py
-          out=public-media/soft60-pin1-authentic-tour-dec12-2026.mp4
-          ffmpeg -v error -y -framerate 20 -i /tmp/frames/%04d.jpg -i /tmp/voice.mp3 -t 24 -af 'afade=t=in:d=0.2,afade=t=out:st=22.5:d=1.5' -c:v libx264 -pix_fmt yuv420p -crf 20 -c:a aac -b:a 128k -movflags +faststart "$out"
-          ffmpeg -v error -i "$out" -f null -
-          test "$(stat -c%s "$out")" -gt 10000
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add "$out" public-media/soft60-pin1-dec12-preview-*.jpg
-          git commit -m 'media: first pin authentic app tour December 12'
+          git add public-media/2026-12-12-cart
+          git commit -m 'media: Saturday cart practice December 12'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
-          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 45 -D /tmp/headers -o /tmp/check.mp4 "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$out"
-          grep -i 'content-type: video/mp4' /tmp/headers
-          cmp /tmp/check.mp4 "$out"
+          for f in public-media/2026-12-12-cart/*.jpg; do
+            curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 45 -D /tmp/headers -o /tmp/check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$f"
+            grep -i 'content-type: image/jpeg' /tmp/headers
+            cmp /tmp/check.jpg "$f"
+          done
           echo "Verified media commit: $sha"
