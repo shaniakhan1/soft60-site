@@ -71,7 +71,7 @@ jobs:
                   text(d,54,1015,'ACTUAL SOFT60 SCREEN / PRODUCT TOUR',19,'DejaVuSansMono.ttf',brass)
               else:
                   text(d,54,325,label,51,'DejaVuSerif.ttf')
-                  text(d,54,415,heading,47,'DejaVuSerif-Italic.ttf')
+                  text(d,54,415,heading,43,'DejaVuSerif-Italic.ttf')
                   if sub:
                       text(d,54,600,'Explore the 7-day trial',36,'DejaVuSerif.ttf')
                       text(d,54,653,'at the profile link.',36,'DejaVuSerif.ttf')
@@ -79,7 +79,7 @@ jobs:
                   else:
                       text(d,54,610,'Daily rituals. Real choices.',34)
                       text(d,54,664,'Private meditations.',34)
-                      text(d,54,925,'THE ACTUAL APP / SWIPE INTO SOFT60',20,'DejaVuSansMono.ttf',brass)
+                      text(d,54,925,'THE ACTUAL APP / LOOK INSIDE SOFT60',20,'DejaVuSansMono.ttf',brass)
               d.rectangle((54,1072,646,1080),outline=brass,width=2)
               d.rectangle((54,1072,54+round(592*(i+1)/480),1080),fill=brass)
               im.save(f'/tmp/frames/{i:04d}.jpg',quality=92)
