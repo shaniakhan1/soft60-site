@@ -1,4 +1,4 @@
-name: Render Soft60 Friday afternoon
+name: Render Soft60 Friday evening
 on:
   push:
     branches: [social-reel-media]
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render original editorial and verify public JPEG
+      - name: Render original carousel and verify public JPEGs
         shell: bash
         run: |
           set -euo pipefail
@@ -20,43 +20,55 @@ jobs:
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
           cat >/tmp/editorial.py <<'PY'
           from PIL import Image, ImageDraw, ImageFont
-          W,H=1080,1350
-          blue='#232F73'; pink='#F4D5C8'; black='#252A36'; cream='#FFF3E4'
-          im=Image.new('RGB',(W,H),pink); d=ImageDraw.Draw(im)
+          from pathlib import Path
+          import sys
+          out=Path(sys.argv[1]); out.mkdir(parents=True,exist_ok=True)
           F='/usr/share/fonts/truetype/dejavu/'
-          def text(x,y,s,size,face='DejaVuSans.ttf',color=blue):
-              font=ImageFont.truetype(F+face,size)
-              b=d.textbbox((x,y),s,font=font,anchor='lt')
-              assert b[2]<=1018 and b[3]<=1300,(s,b)
-              d.text((x,y),s,font=font,fill=color,anchor='lt')
-          text(64,62,'S O F T 6 0',34,'DejaVuSans-Bold.ttf')
-          text(650,72,'THE SOCIAL EDIT / 01',23,'DejaVuSansMono.ttf')
-          d.line((64,126,1016,126),fill=blue,width=3)
-          text(64,181,'Being easygoing',94,'DejaVuSerif.ttf')
-          text(64,300,'does not mean',94,'DejaVuSerif.ttf')
-          text(64,420,'having no taste.',94,'DejaVuSerif-Italic.ttf')
-          d.rectangle((64,602,1016,1110),fill=blue)
-          text(104,643,'TONIGHT, TRY THIS',30,'DejaVuSans-Bold.ttf',cream)
-          d.line((104,703,976,703),fill=pink,width=2)
-          text(104,752,'“I’d rather go here.”',59,'DejaVuSerif.ttf',cream)
-          text(104,850,'Say what you actually prefer',40,'DejaVuSans.ttf',cream)
-          text(104,910,'before you say “anything is fine.”',40,'DejaVuSans.ttf',cream)
-          text(104,1020,'A SMALL PRACTICE IN SOFT POWER',25,'DejaVuSansMono.ttf',pink)
-          d.line((64,1196,1016,1196),fill=blue,width=3)
-          text(64,1230,'RICH GRANDMA ENERGY',27,'DejaVuSans-Bold.ttf')
-          text(760,1233,'01 / PREFERENCE',22,'DejaVuSansMono.ttf')
-          im.save('public-media/soft60-preference-dec11-pm-2026.jpg',quality=94,optimize=True)
+          W,H=1080,1350
+          ink='#2D2422'; paper='#F2E6CC'; rust='#9C3027'; pale='#E0B7A1'
+          def new(bg):
+              im=Image.new('RGB',(W,H),bg); return im,ImageDraw.Draw(im)
+          def t(d,x,y,s,z,face='DejaVuSans.ttf',color=ink):
+              f=ImageFont.truetype(F+face,z); b=d.textbbox((x,y),s,font=f,anchor='lt'); assert b[0]>=0 and b[2]<=1025 and b[3]<=1300,(s,b); d.text((x,y),s,font=f,fill=color,anchor='lt')
+          def rule(d,y,c): d.line((64,y,1016,y),fill=c,width=3)
+          def save(im,i): im.save(out/f'soft60-weekend-reservation-dec11-night-{i}.jpg',quality=94,optimize=True)
+          im,d=new(rust)
+          t(d,64,60,'S O F T 6 0',32,'DejaVuSans-Bold.ttf',paper); t(d,690,70,'FRIDAY / 01',26,'DejaVuSansMono.ttf',paper); rule(d,125,paper)
+          t(d,64,205,'Before everyone',88,'DejaVuSerif.ttf',paper); t(d,64,319,'books your',100,'DejaVuSerif.ttf',paper); t(d,64,439,'weekend.',120,'DejaVuSerif-Italic.ttf',paper)
+          d.rounded_rectangle((64,650,1016,1120),radius=30,fill=paper)
+          t(d,106,696,'RESERVATION FOR ONE',31,'DejaVuSans-Bold.ttf',rust)
+          d.line((106,760,974,760),fill=rust,width=2)
+          t(d,106,820,'Put yourself',78,'DejaVuSerif.ttf'); t(d,106,921,'on the list first.',78,'DejaVuSerif-Italic.ttf')
+          rule(d,1196,paper); t(d,64,1230,'RICH GRANDMA ENERGY',27,'DejaVuSans-Bold.ttf',paper); t(d,785,1230,'SWIPE  /  1',23,'DejaVuSansMono.ttf',paper); save(im,1)
+          im,d=new(paper)
+          t(d,64,60,'THE WEEKEND RESERVATION',30,'DejaVuSans-Bold.ttf',rust); rule(d,125,rust)
+          t(d,64,180,'Open your calendar.',78,'DejaVuSerif.ttf'); t(d,64,292,'Reserve 30 minutes',77,'DejaVuSerif.ttf'); t(d,64,392,'before you say yes.',77,'DejaVuSerif-Italic.ttf')
+          d.rectangle((64,552,1016,1090),outline=rust,width=3)
+          for y,label,val in [(595,'DAY','Saturday or Sunday'),(755,'TIME','A slot you can protect'),(915,'PURPOSE','Something you actually like')]:
+              t(d,100,y,label,24,'DejaVuSansMono.ttf',rust); t(d,100,y+50,val,49,'DejaVuSerif.ttf')
+          for y in [724,884]: d.line((100,y,980,y),fill=rust,width=2)
+          rule(d,1196,rust); t(d,64,1230,'NO PRODUCTIVITY REQUIREMENT.',25,'DejaVuSans-Bold.ttf',rust); t(d,785,1230,'SWIPE  /  2',23,'DejaVuSansMono.ttf',rust); save(im,2)
+          im,d=new(ink)
+          t(d,64,60,'S O F T 6 0',32,'DejaVuSans-Bold.ttf',paper); rule(d,125,paper)
+          t(d,64,225,'An empty hour',104,'DejaVuSerif.ttf',paper); t(d,64,355,'is not an open',104,'DejaVuSerif.ttf',paper); t(d,64,485,'invitation.',120,'DejaVuSerif-Italic.ttf',pale)
+          d.rectangle((64,724,1016,1068),fill=paper)
+          t(d,104,770,'KEEP THIS SENTENCE:',27,'DejaVuSans-Bold.ttf',rust); t(d,104,844,'“I have plans then.”',69,'DejaVuSerif.ttf',ink); t(d,104,971,'Your plans can be with yourself.',39,'DejaVuSans.ttf',ink)
+          rule(d,1196,paper); t(d,64,1230,'SUBTRACT CHAOS',27,'DejaVuSans-Bold.ttf',paper); t(d,692,1230,'SAVE FOR FRIDAY',23,'DejaVuSansMono.ttf',paper); save(im,3)
           PY
-          python3 /tmp/editorial.py
-          out=public-media/soft60-preference-dec11-pm-2026.jpg
-          python3 -c "from PIL import Image; im=Image.open('$out'); assert im.size==(1080,1350); im.verify()"
+          python3 /tmp/editorial.py public-media
+          for f in public-media/soft60-weekend-reservation-dec11-night-*.jpg; do
+            python3 -c "from PIL import Image; im=Image.open('$f'); assert im.size==(1080,1350); im.verify()"
+          done
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add "$out"
-          git commit -m 'media: original Friday preference editorial'
+          git add public-media/soft60-weekend-reservation-dec11-night-*.jpg
+          git commit -m 'media: Friday weekend reservation carousel'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
-          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 45 -D /tmp/headers -o /tmp/check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$out"
-          grep -i 'content-type: image/jpeg' /tmp/headers
-          cmp /tmp/check.jpg "$out"
+          for f in public-media/soft60-weekend-reservation-dec11-night-*.jpg; do
+            curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 45 -D /tmp/headers -o /tmp/check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$f"
+            grep -i 'content-type: image/jpeg' /tmp/headers
+            cmp /tmp/check.jpg "$f"
+            echo "Verified $f"
+          done
           echo "Verified media commit: $sha"
