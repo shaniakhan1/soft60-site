@@ -1,4 +1,4 @@
-name: Render Soft60 Friday evening
+name: Render Soft60 Saturday morning
 on:
   push:
     branches: [social-reel-media]
@@ -12,63 +12,73 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render original carousel and verify public JPEGs
+      - name: Render and verify Saturday shoulder practice
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p public-media
+          mkdir -p public-media /tmp/frames
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          cat >/tmp/editorial.py <<'PY'
+          if ! command -v ffmpeg >/dev/null; then
+            npm install --prefix /tmp/soft60-tools ffmpeg-static
+            export PATH="/tmp/soft60-tools/node_modules/ffmpeg-static:$PATH"
+          fi
+          curl -fLsS --retry 3 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/shower_soundscape_v3_17045740.mp3' -o /tmp/sound.mp3
+          cat >/tmp/render.py <<'PY'
           from PIL import Image, ImageDraw, ImageFont
-          from pathlib import Path
-          import sys
-          out=Path(sys.argv[1]); out.mkdir(parents=True,exist_ok=True)
+          import math
+          W,H=720,1280
           F='/usr/share/fonts/truetype/dejavu/'
-          W,H=1080,1350
-          ink='#2D2422'; paper='#F2E6CC'; rust='#9C3027'; pale='#E0B7A1'
-          def new(bg):
-              im=Image.new('RGB',(W,H),bg); return im,ImageDraw.Draw(im)
-          def t(d,x,y,s,z,face='DejaVuSans.ttf',color=ink):
-              f=ImageFont.truetype(F+face,z); b=d.textbbox((x,y),s,font=f,anchor='lt'); assert b[0]>=0 and b[2]<=1025 and b[3]<=1300,(s,b); d.text((x,y),s,font=f,fill=color,anchor='lt')
-          def rule(d,y,c): d.line((64,y,1016,y),fill=c,width=3)
-          def save(im,i): im.save(out/f'soft60-weekend-reservation-dec11-night-{i}.jpg',quality=94,optimize=True)
-          im,d=new(rust)
-          t(d,64,60,'S O F T 6 0',32,'DejaVuSans-Bold.ttf',paper); t(d,690,70,'FRIDAY / 01',26,'DejaVuSansMono.ttf',paper); rule(d,125,paper)
-          t(d,64,205,'Before everyone',88,'DejaVuSerif.ttf',paper); t(d,64,319,'books your',100,'DejaVuSerif.ttf',paper); t(d,64,439,'weekend.',120,'DejaVuSerif-Italic.ttf',paper)
-          d.rounded_rectangle((64,650,1016,1120),radius=30,fill=paper)
-          t(d,106,696,'RESERVATION FOR ONE',31,'DejaVuSans-Bold.ttf',rust)
-          d.line((106,760,974,760),fill=rust,width=2)
-          t(d,106,820,'Put yourself',78,'DejaVuSerif.ttf'); t(d,106,921,'on the list first.',78,'DejaVuSerif-Italic.ttf')
-          rule(d,1196,paper); t(d,64,1230,'RICH GRANDMA ENERGY',27,'DejaVuSans-Bold.ttf',paper); t(d,785,1230,'SWIPE  /  1',23,'DejaVuSansMono.ttf',paper); save(im,1)
-          im,d=new(paper)
-          t(d,64,60,'THE WEEKEND RESERVATION',30,'DejaVuSans-Bold.ttf',rust); rule(d,125,rust)
-          t(d,64,180,'Open your calendar.',78,'DejaVuSerif.ttf'); t(d,64,292,'Reserve 30 minutes',77,'DejaVuSerif.ttf'); t(d,64,392,'before you say yes.',77,'DejaVuSerif-Italic.ttf')
-          d.rectangle((64,552,1016,1090),outline=rust,width=3)
-          for y,label,val in [(595,'DAY','Saturday or Sunday'),(755,'TIME','A slot you can protect'),(915,'PURPOSE','Something you actually like')]:
-              t(d,100,y,label,24,'DejaVuSansMono.ttf',rust); t(d,100,y+50,val,49,'DejaVuSerif.ttf')
-          for y in [724,884]: d.line((100,y,980,y),fill=rust,width=2)
-          rule(d,1196,rust); t(d,64,1230,'NO PRODUCTIVITY REQUIREMENT.',25,'DejaVuSans-Bold.ttf',rust); t(d,785,1230,'SWIPE  /  2',23,'DejaVuSansMono.ttf',rust); save(im,2)
-          im,d=new(ink)
-          t(d,64,60,'S O F T 6 0',32,'DejaVuSans-Bold.ttf',paper); rule(d,125,paper)
-          t(d,64,225,'An empty hour',104,'DejaVuSerif.ttf',paper); t(d,64,355,'is not an open',104,'DejaVuSerif.ttf',paper); t(d,64,485,'invitation.',120,'DejaVuSerif-Italic.ttf',pale)
-          d.rectangle((64,724,1016,1068),fill=paper)
-          t(d,104,770,'KEEP THIS SENTENCE:',27,'DejaVuSans-Bold.ttf',rust); t(d,104,844,'“I have plans then.”',69,'DejaVuSerif.ttf',ink); t(d,104,971,'Your plans can be with yourself.',39,'DejaVuSans.ttf',ink)
-          rule(d,1196,paper); t(d,64,1230,'SUBTRACT CHAOS',27,'DejaVuSans-Bold.ttf',paper); t(d,692,1230,'SAVE FOR FRIDAY',23,'DejaVuSansMono.ttf',paper); save(im,3)
+          bg='#182B45'; cream='#FFF0D4'; coral='#FFB093'; gold='#E4B971'
+          for i in range(360):
+              sec=i/20
+              im=Image.new('RGB',(W,H),bg); d=ImageDraw.Draw(im)
+              def t(x,y,s,z,face='DejaVuSans.ttf',color=cream):
+                  f=ImageFont.truetype(F+face,z)
+                  b=d.textbbox((x,y),s,font=f,anchor='lt')
+                  assert b[2]<=666 and b[3]<=1100,(s,b)
+                  d.text((x,y),s,font=f,fill=color,anchor='lt')
+              t(58,130,'S O F T 6 0',28,'DejaVuSans-Bold.ttf')
+              d.line((58,184,662,184),fill=gold,width=2)
+              if sec<3:
+                  lines=['Your shoulders','are not earrings.']; sub=['Give them 15 seconds.']
+                  lift=22
+              elif sec<8:
+                  lines=['Let them','settle.']; sub=['Let your arms hang comfortably.','No need to force anything.']
+                  lift=22*(1-min(1,(sec-3)/3))
+              elif sec<13:
+                  lines=['Uncurl your','fingers.']; sub=['Let your hands rest.','Breathe normally.']
+                  lift=0
+              else:
+                  lines=['Leave them','down there.']; sub=['Notice how you feel.','Repeat whenever you like.']
+                  lift=0
+              for j,s in enumerate(lines): t(58,245+j*82,s,60,'DejaVuSerif.ttf' if j==0 else 'DejaVuSerif-Italic.ttf')
+              # Editorial line drawing, not an app screen
+              d.ellipse((310,465,410,565),outline=cream,width=5)
+              d.line((340,565,340,610),fill=cream,width=5); d.line((380,565,380,610),fill=cream,width=5)
+              yy=int(660-lift)
+              d.line([(340,605),(292,yy),(220,yy+18),(185,yy+85)],fill=coral,width=7,joint='curve')
+              d.line([(380,605),(428,yy),(500,yy+18),(535,yy+85)],fill=coral,width=7,joint='curve')
+              for x in [240,480]:
+                  d.line((x,yy-75,x,yy-20),fill=gold,width=4)
+                  d.line([(x-13,yy-34),(x,yy-20),(x+13,yy-34)],fill=gold,width=4)
+              for j,s in enumerate(sub): t(58,820+j*45,s,29)
+              d.rectangle((58,975,662,986),outline=gold,width=2)
+              d.rectangle((58,975,58+int(604*(i+1)/360),986),fill=gold)
+              t(58,1020,'SATURDAY / THE SOFT RESET',22,'DejaVuSansMono.ttf')
+              im.save(f'/tmp/frames/{i:04d}.jpg',quality=92)
           PY
-          python3 /tmp/editorial.py public-media
-          for f in public-media/soft60-weekend-reservation-dec11-night-*.jpg; do
-            python3 -c "from PIL import Image; im=Image.open('$f'); assert im.size==(1080,1350); im.verify()"
-          done
+          python3 /tmp/render.py
+          out=public-media/soft60-shoulders-dec12-am-2026.mp4
+          ffmpeg -v error -y -framerate 20 -i /tmp/frames/%04d.jpg -stream_loop -1 -i /tmp/sound.mp3 -t 18 -af 'volume=0.4,afade=t=in:d=0.4,afade=t=out:st=17.2:d=0.8' -c:v libx264 -pix_fmt yuv420p -crf 20 -c:a aac -b:a 128k -movflags +faststart "$out"
+          ffmpeg -v error -i "$out" -f null -
+          test "$(stat -c%s "$out")" -gt 10000
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/soft60-weekend-reservation-dec11-night-*.jpg
-          git commit -m 'media: Friday weekend reservation carousel'
+          git add "$out"
+          git commit -m 'media: Saturday shoulder release reel'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
-          for f in public-media/soft60-weekend-reservation-dec11-night-*.jpg; do
-            curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 45 -D /tmp/headers -o /tmp/check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$f"
-            grep -i 'content-type: image/jpeg' /tmp/headers
-            cmp /tmp/check.jpg "$f"
-            echo "Verified $f"
-          done
+          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 45 -D /tmp/headers -o /tmp/check.mp4 "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$out"
+          grep -i 'content-type: video/mp4' /tmp/headers
+          cmp /tmp/check.mp4 "$out"
           echo "Verified media commit: $sha"
