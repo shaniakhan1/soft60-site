@@ -10,11 +10,12 @@ h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.04;margin:.2em 0 .
 label.email{font-weight:700}input[type=email]{display:block;width:100%;min-width:0;min-height:3.1rem;margin:.25rem 0 .8rem;padding:.65rem .8rem;border:1px solid #9d828e;border-radius:.6rem;font:inherit;background:#fff;color:var(--ink)}
 .check{display:grid;grid-template-columns:1.35rem 1fr;gap:.5rem;align-items:start;font-size:.92rem}.check input{margin:.26rem 0 0;accent-color:var(--wine);width:1.09rem;height:1.09rem}
 button{display:block;background:var(--wine);color:white;border:0;border-radius:2rem;padding:.7rem 1.15rem;font:inherit;font-weight:750;min-height:3rem;cursor:pointer;margin-top:.9rem}button:disabled{opacity:.65;cursor:wait}
-#status,#confirm-status{margin:.65rem 0 0;color:var(--wine);font-weight:650}#status:empty,#confirm-status:empty{display:none}[hidden]{display:none!important}
+#status,#confirm-status{margin:.65rem 0 0;color:var(--wine);font-weight:650}#status:empty,#confirm-status:empty{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}[hidden]{display:none!important}
 :focus-visible{outline:3px solid #9c541b;outline-offset:4px}footer{border-top:1px solid var(--line);padding:1rem 0 2rem;color:var(--muted);font-size:.87rem}
 @media(max-width:30rem){button{width:100%}header{margin-bottom:1.4rem}}
+.a11y-skip{position:fixed;z-index:1000;top:.5rem;left:.5rem;transform:translateY(-150%);background:#5a293e;color:#fffaf2;padding:.75rem 1rem;border:2px solid currentColor;font:700 1rem/1.4 system-ui,sans-serif}.a11y-skip:focus{transform:none;outline:3px solid #3b2734;outline-offset:3px}
 </style></head>
-<body><header><a class="brand" href="https://soft60.app/" aria-label="Soft60 home">SOFT60</a></header><main>
+<body><a class="a11y-skip" href="#main-content">Skip to main content</a><header><a class="brand" href="https://soft60.app/" aria-label="Soft60 home">SOFT60</a></header><main id="main-content" tabindex="-1">
 <p class="kicker">January 1 · The Going Soft Reset</p>
 <h1>Imagine changing your life by <em>doing less.</em></h1>
 <p class="lede">No two-hour routine. No starting over on Monday. Just one thing you can come back to tomorrow.</p>
