@@ -1,4 +1,4 @@
-name: Render Saturday Soft60 money practice
+name: Soft60 Sunday two-breath pause
 on:
   push:
     branches: [social-reel-media]
@@ -12,62 +12,75 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render and verify carousel
+      - name: Render original Sunday pause with actual Soft60 breath tones
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p /tmp/frames public-media
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
+          command -v ffmpeg
+          curl -fLsS --retry 3 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/inhaleTone_71e52ebd.wav' -o /tmp/in.wav
+          curl -fLsS --retry 3 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/exhaleTone_e68b4963.wav' -o /tmp/out.wav
           cat >/tmp/render.py <<'PY'
           from PIL import Image,ImageDraw,ImageFont
-          import os
-          W,H=1080,1350
+          import math
+          W,H=720,1280
           F='/usr/share/fonts/truetype/dejavu/'
-          blue='#193A92'; ink='#1C2240'; paper='#F9EFBC'; red='#A92F39'; pale='#F5F2EB'
-          O='public-media/2026-12-12-cart'
-          os.makedirs(O,exist_ok=True)
-          def font(n,style='sans'):
-           return ImageFont.truetype(F+{'sans':'DejaVuSans.ttf','bold':'DejaVuSans-Bold.ttf','serif':'DejaVuSerif.ttf','italic':'DejaVuSerif-Italic.ttf','mono':'DejaVuSansMono.ttf'}[style],n)
-          def t(d,x,y,s,n,style='sans',color=ink):
-           f=font(n,style); b=d.textbbox((x,y),s,font=f,anchor='lt'); assert b[0]>=0 and b[2]<=1010 and b[3]<=1290,(s,b); d.text((x,y),s,font=f,fill=color,anchor='lt')
-          def line(d,x,y,x2,c):d.line((x,y,x2,y),fill=c,width=3)
-          def base(bg,fg,num):
-           im=Image.new('RGB',(W,H),bg);d=ImageDraw.Draw(im)
-           t(d,75,70,'S O F T 6 0',29,'bold',fg);t(d,845,73,'0'+str(num)+' / 03',22,'mono',fg);line(d,75,130,1005,fg)
-           line(d,75,1200,1005,fg);t(d,75,1230,'RICH GRANDMA ENERGY / MONEY IS A FREQUENCY',22,'mono',fg)
-           return im,d
-          def save(im,i):im.save(f'{O}/soft60-cart-dec12-{i:02}.jpg',quality=94,subsampling=0)
-          im,d=base(blue,paper,1)
-          t(d,75,190,'THE SATURDAY MONEY EDIT',27,'mono',paper)
-          for y,s in [(290,'Your shopping'),(390,'cart is not a'),(490,'mood report.')]:t(d,75,y,s,80,'serif',paper)
-          d.rounded_rectangle((75,685,1005,1080),radius=24,fill=paper)
-          t(d,115,730,'BEFORE YOU CHECK OUT',29,'bold',blue);line(d,115,800,965,blue)
-          for y,s in [(850,'What did you want before'),(908,'you opened the shopping app?')]:t(d,115,y,s,41,'serif',ink)
-          t(d,115,1010,'SWIPE FOR THE 2-MINUTE PRACTICE',23,'mono',red);save(im,1)
-          im,d=base(paper,blue,2)
-          t(d,75,195,'01 / NAME THE WANT',26,'mono',blue)
-          for y,s in [(270,'What was missing'),(356,'before you started'),(442,'scrolling?')]:t(d,75,y,s,65,'serif',ink)
-          for i,(a,b) in enumerate([('REST','Take ten quiet minutes.'),('NOVELTY','Go somewhere different tomorrow.'),('CONVENIENCE','Remove one unnecessary errand.')]):
-           y=610+i*174
-           line(d,75,y,1005,blue);t(d,75,y+28,a,30,'bold',blue);t(d,75,y+78,b,37,'sans',ink)
-          save(im,2)
-          im,d=base(pale,red,3)
-          t(d,75,190,'02 / GIVE THE CART A NIGHT OFF',25,'mono',red)
-          for y,s in [(295,'Leave it there.'),(390,'Decide tomorrow.')]:t(d,75,y,s,73,'serif',ink)
-          d.rounded_rectangle((75,565,1005,1020),radius=24,fill=blue)
-          for y,s in [(630,'Still want it?'),(700,'Check your budget.'),(770,'Choose without rushing.')]:t(d,115,y,s,50,'serif',paper)
-          t(d,115,910,'A PAUSE IS NOT A NO.',30,'bold',paper)
-          t(d,75,1100,'SAVE FOR YOUR NEXT LATE-NIGHT CART.',25,'mono',red);save(im,3)
+          plum='#302040'; cream='#F9ECCC'; lime='#D3E68A'; rose='#BD716D'
+          def make(i):
+           s=i/20
+           im=Image.new('RGB',(W,H),plum);d=ImageDraw.Draw(im)
+           def t(x,y,v,n,face='DejaVuSans.ttf',col=cream):
+            f=ImageFont.truetype(F+face,n)
+            b=d.textbbox((x,y),v,font=f,anchor='lt')
+            assert b[2]<=650 and b[3]<=1075,(v,b)
+            d.text((x,y),v,font=f,fill=col,anchor='lt')
+           t(58,143,'S O F T 6 0',26,'DejaVuSans-Bold.ttf',lime)
+           t(58,190,'THE SUNDAY PAUSE  /  13 DEC',19,'DejaVuSansMono.ttf')
+           d.line((58,230,650,230),fill=cream,width=2)
+           if s<2:
+            top=['Monday','can wait.']; sub='Take two easy breaths.'
+            phase='ARRIVE'; p=0
+           elif s<16:
+            c=int((s-2)//7)+1; q=(s-2)%7
+            if q<3:
+             phase='BREATHE IN'; p=q/3; count=3-int(q)
+            else:
+             phase='BREATHE OUT'; p=1-(q-3)/4; count=4-int(q-3)
+            top=[phase.title(),str(count)];sub=f'BREATH {c} OF 2  /  AT YOUR OWN PACE'
+           else:
+            top=['Sunday','is yours.'];sub='Carry on at your own pace.';p=0
+           t(58,270,top[0],65 if len(top[0])<11 else 57,'DejaVuSerif.ttf')
+           t(58,356,top[1],77,'DejaVuSerif-Italic.ttf',lime)
+           # A sunrise behind an editorial geometric window; not an app UI.
+           d.rounded_rectangle((70,478,638,875),radius=16,fill=cream)
+           cy=760-int(p*115)
+           d.ellipse((214,cy-112,494,cy+168),fill=rose)
+           # Cover lower part of sun with horizon.
+           d.rectangle((70,773,638,875),fill=cream)
+           d.line((90,773,618,773),fill=plum,width=3)
+           d.line((354,490,354,870),fill=plum,width=3)
+           d.line((90,832,618,832),fill=plum,width=2)
+           t(58,912,sub,21 if 'BREATH' in sub else 28,'DejaVuSans.ttf')
+           d.rounded_rectangle((58,985,650,994),radius=4,fill=rose)
+           d.rounded_rectangle((58,985,58+max(9,int(592*(i+1)/340)),994),radius=4,fill=lime)
+           t(58,1030,'NO HOLDING. NO FORCING.',20,'DejaVuSansMono.ttf',lime)
+           return im
+          for i in range(340):
+           make(i).save(f'/tmp/frames/{i:04d}.jpg',quality=94)
           PY
           python3 /tmp/render.py
+          out=public-media/soft60-sunday-two-breaths-dec13-am-2026.mp4
+          ffmpeg -v error -y -framerate 20 -i /tmp/frames/%04d.jpg -i /tmp/in.wav -i /tmp/out.wav -filter_complex '[1:a]aresample=48000,atrim=0:2,volume=0.30,asplit=2[a][b];[2:a]aresample=48000,atrim=0:2,volume=0.30,asplit=2[c][d];[a]adelay=2000:all=1[a1];[b]adelay=9000:all=1[b1];[c]adelay=5000:all=1[c1];[d]adelay=12000:all=1[d1];[a1][b1][c1][d1]amix=inputs=4:normalize=0,apad[audio]' -map 0:v -map '[audio]' -t 17 -c:v libx264 -pix_fmt yuv420p -crf 20 -c:a aac -b:a 128k -movflags +faststart "$out"
+          ffmpeg -v error -i "$out" -f null -
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height -of json "$out"
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-12-cart
-          git commit -m 'media: Saturday cart practice December 12'
+          git add "$out"
+          git commit -m 'media: original Sunday two-breath pause December 13'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
-          for f in public-media/2026-12-12-cart/*.jpg; do
-            curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 45 -D /tmp/headers -o /tmp/check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$f"
-            grep -i 'content-type: image/jpeg' /tmp/headers
-            cmp /tmp/check.jpg "$f"
-          done
+          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 45 -D /tmp/headers -o /tmp/check.mp4 "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$out"
+          grep -i 'content-type: video/mp4' /tmp/headers
+          cmp /tmp/check.mp4 "$out"
           echo "Verified media commit: $sha"
