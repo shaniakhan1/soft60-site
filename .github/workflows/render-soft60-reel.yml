@@ -18,7 +18,10 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/frames public-media
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          command -v ffmpeg
+          if ! command -v ffmpeg >/dev/null; then
+            npm install --prefix /tmp/soft60-tools ffmpeg-static
+            export PATH="/tmp/soft60-tools/node_modules/ffmpeg-static:$PATH"
+          fi
           curl -fLsS --retry 3 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/inhaleTone_71e52ebd.wav' -o /tmp/in.wav
           curl -fLsS --retry 3 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/exhaleTone_e68b4963.wav' -o /tmp/out.wav
           cat >/tmp/render.py <<'PY'
@@ -58,6 +61,7 @@ jobs:
            d.ellipse((214,cy-112,494,cy+168),fill=rose)
            # Cover lower part of sun with horizon.
            d.rectangle((70,773,638,875),fill=cream)
+           d.rectangle((70,876,638,950),fill=plum)
            d.line((90,773,618,773),fill=plum,width=3)
            d.line((354,490,354,870),fill=plum,width=3)
            d.line((90,832,618,832),fill=plum,width=2)
@@ -73,7 +77,8 @@ jobs:
           out=public-media/soft60-sunday-two-breaths-dec13-am-2026.mp4
           ffmpeg -v error -y -framerate 20 -i /tmp/frames/%04d.jpg -i /tmp/in.wav -i /tmp/out.wav -filter_complex '[1:a]aresample=48000,atrim=0:2,volume=0.30,asplit=2[a][b];[2:a]aresample=48000,atrim=0:2,volume=0.30,asplit=2[c][d];[a]adelay=2000:all=1[a1];[b]adelay=9000:all=1[b1];[c]adelay=5000:all=1[c1];[d]adelay=12000:all=1[d1];[a1][b1][c1][d1]amix=inputs=4:normalize=0,apad[audio]' -map 0:v -map '[audio]' -t 17 -c:v libx264 -pix_fmt yuv420p -crf 20 -c:a aac -b:a 128k -movflags +faststart "$out"
           ffmpeg -v error -i "$out" -f null -
-          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height -of json "$out"
+          test "$(stat -c%s "$out")" -gt 10000
+          ffmpeg -hide_banner -i "$out" 2>&1 | head -n 20 || true
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
           git add "$out"
