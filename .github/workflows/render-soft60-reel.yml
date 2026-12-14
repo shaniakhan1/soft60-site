@@ -84,11 +84,13 @@ jobs:
           im.save(R+'vision-story.jpg',quality=89,optimize=True)
           
           PY
+          npm install --no-save ffmpeg-static
+          FFMPEG=$(node -p "require('ffmpeg-static')")
           cd public-media/dec14-vision-workshop
           for n in 01 02 03 04; do echo "file 'vision-reel-$n.jpg'" >> /tmp/vision-slides.txt; echo "duration 4" >> /tmp/vision-slides.txt; done
           echo "file 'vision-reel-04.jpg'" >> /tmp/vision-slides.txt
-          ffmpeg -y -hide_banner -loglevel error -f concat -safe 0 -i /tmp/vision-slides.txt -f lavfi -i "sine=frequency=165:sample_rate=44100" -filter_complex "[0:v]fps=24,scale=1080:1920,format=yuv420p[v];[1:a]volume=0.014,afade=t=in:st=0:d=1,afade=t=out:st=15:d=1[a]" -map '[v]' -map '[a]' -t 16 -c:v libx264 -preset faster -crf 24 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart vision-workshop-launch-dec14.mp4
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 vision-workshop-launch-dec14.mp4
+          "$FFMPEG" -y -hide_banner -loglevel error -f concat -safe 0 -i /tmp/vision-slides.txt -f lavfi -i "sine=frequency=165:sample_rate=44100" -filter_complex "[0:v]fps=24,scale=1080:1920,format=yuv420p[v];[1:a]volume=0.014,afade=t=in:st=0:d=1,afade=t=out:st=15:d=1[a]" -map '[v]' -map '[a]' -t 16 -c:v libx264 -preset faster -crf 24 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart vision-workshop-launch-dec14.mp4
+          test -s vision-workshop-launch-dec14.mp4
           cd ../..
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
