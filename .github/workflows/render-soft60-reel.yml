@@ -1,4 +1,4 @@
-name: Soft60 Sunday boundary editorial
+name: Soft60 second pin - Private Suite listening edit
 on:
   push:
     branches: [social-reel-media]
@@ -12,40 +12,92 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render and verify original editorial JPEG
+      - name: Render four genuine founder audio excerpts and verify public media
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p public-media
+          mkdir -p public-media /tmp/frames /tmp/voices
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          out=public-media/soft60-boundary-dec13-pm-2026.jpg
-          python3 - "$out" <<'PY'
-          from PIL import Image,ImageDraw,ImageFont
-          import sys
-          W,H=1080,1350
-          paper='#F2EBD9'; ink='#252821'; red='#A6332D'; sage='#D7DCCB'
-          im=Image.new('RGB',(W,H),paper);d=ImageDraw.Draw(im)
+          if ! command -v ffmpeg >/dev/null; then
+            npm install --prefix /tmp/soft60-tools ffmpeg-static
+            export PATH="/tmp/soft60-tools/node_modules/ffmpeg-static:$PATH"
+          fi
+          command -v ffmpeg
+          base=https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/audio/private-suite/volume-one
+          names=(one-decision-is-enough i-am-not-available-for-chaos the-room-is-already-waiting-for-me money-does-not-need-an-emergency-to-find-me)
+          for i in 0 1 2 3; do
+            curl -fLsS --retry 3 --max-time 60 "$base/${names[$i]}-v1.mp3" -o "/tmp/voices/$i.mp3"
+            test "$(stat -c%s "/tmp/voices/$i.mp3")" -gt 10000
+            ffmpeg -hide_banner -i "/tmp/voices/$i.mp3" -t 12 -af silencedetect=noise=-38dB:d=0.20 -f null - 2>"/tmp/voices/$i.log"
+            start=$(python3 -c 'import re,sys; t=open(sys.argv[1]).read(); a=re.search(r"silence_start: ([0-9.]+).*?silence_end: ([0-9.]+)",t,re.S); print(max(0,float(a[2])-0.08) if a and float(a[1])<0.3 and float(a[2])<8 else 0)' "/tmp/voices/$i.log")
+            duration=6.5; fade=6.25
+            if [ "$i" = 3 ]; then duration=8.5; fade=8.2; fi
+            ffmpeg -v error -y -ss "$start" -i "/tmp/voices/$i.mp3" -t "$duration" -af "afade=t=in:d=0.07,afade=t=out:st=$fade:d=0.25" -ac 2 -ar 44100 "/tmp/voices/$i.wav"
+            echo "Verified source ${names[$i]} start=$start duration=$duration"
+            printf "file '/tmp/voices/%s.wav'\n" "$i" >> /tmp/voices/concat.txt
+          done
+          ffmpeg -v error -y -f concat -safe 0 -i /tmp/voices/concat.txt -c:a pcm_s16le /tmp/voice.wav
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import math
+          W,H=720,1280
           F='/usr/share/fonts/truetype/dejavu/'
-          def t(x,y,s,n,face='DejaVuSans.ttf',col=ink):
-           f=ImageFont.truetype(F+face,n); b=d.textbbox((x,y),s,font=f,anchor='lt');assert b[2]<=1010 and b[3]<=1290,(s,b);d.text((x,y),s,font=f,fill=col,anchor='lt')
-          t(70,65,'S O F T 6 0',28,'DejaVuSans-Bold.ttf',red);t(70,111,'THE SUNDAY BOUNDARY EDIT  /  01',22,'DejaVuSansMono.ttf');d.line((70,156,1010,156),fill=red,width=3)
-          t(70,205,'Before you make it',73,'DejaVuSerif.ttf');t(70,300,'your problem.',86,'DejaVuSerif-Italic.ttf',red)
-          t(70,423,'Three questions before volunteering to fix it:',30)
-          for i,(a,b) in enumerate([('01','Was I actually asked?'),('02','Is it mine to solve?'),('03','Does it need solving now?')]):
-           y=510+i*155; d.rounded_rectangle((70,y,1010,y+125),radius=8,fill=sage);t(96,y+43,a,29,'DejaVuSansMono.ttf',red);t(192,y+39,b,43,'DejaVuSerif.ttf')
-          d.rectangle((70,1015,1010,1197),fill=red);t(102,1045,'If it can wait,',45,'DejaVuSerif.ttf',paper);t(102,1110,'let it wait.',57,'DejaVuSerif-Italic.ttf',paper)
-          t(70,1255,'SUBTRACT CHAOS  /  RICH GRANDMA ENERGY',21,'DejaVuSansMono.ttf',red)
-          im.save(sys.argv[1],quality=95,subsampling=0)
-          Image.open(sys.argv[1]).verify()
+          paper='#F4EBD8'; brass='#D5BC85'
+          chapters=[
+            ('01','One Decision','Is Enough','Return to the decision','that is already made.','#263C39'),
+            ('02','I Am Not Available','for Chaos','Leave urgency','outside the room.','#4A232A'),
+            ('03','The Room Is Already','Waiting for Me','Enter the life that has','already made space for you.','#26374E'),
+            ('04','Money Does Not Need','an Emergency to','Find Me.','Let money arrive without crisis.','#41352D')]
+          def t(d,x,y,s,z,face='DejaVuSans.ttf',color=paper):
+              f=ImageFont.truetype(F+face,z)
+              b=d.textbbox((x,y),s,font=f,anchor='lt')
+              assert b[0]>=0 and b[2]<=660 and b[3]<=1120,(s,b)
+              d.text((x,y),s,font=f,fill=color,anchor='lt')
+          for i in range(560):
+              sec=i/20; k=min(3,int(sec/6.5)); n,a,b,c,e,bg=chapters[k]
+              im=Image.new('RGB',(W,H),bg);d=ImageDraw.Draw(im)
+              t(d,54,120,'S O F T 6 0   /   THE PRIVATE SUITE',20,'DejaVuSans-Bold.ttf',brass)
+              d.line((54,160,654,160),fill=brass,width=2)
+              t(d,54,190,'FOUR PRIVATE ROOMS',29,'DejaVuSans-Bold.ttf')
+              t(d,54,228,'FOR FOUR KINDS OF DAYS.',29,'DejaVuSans-Bold.ttf')
+              # A conceptual room number, not an app screen or simulated player.
+              d.arc((445,296,640,491),180,360,fill=brass,width=2)
+              d.line((445,394,445,535),fill=brass,width=2); d.line((640,394,640,535),fill=brass,width=2)
+              t(d,54,319,'ROOM '+n,28,'DejaVuSansMono.ttf',brass)
+              t(d,54,365,'0'+str(k+1),102,'DejaVuSerif.ttf',brass)
+              t(d,54,565,a,40,'DejaVuSerif.ttf')
+              t(d,54,622,b,43,'DejaVuSerif-Italic.ttf')
+              if k==3:
+                  t(d,54,679,c.rstrip('.'),43,'DejaVuSerif-Italic.ttf')
+                  t(d,54,760,e,25)
+              else:
+                  t(d,54,730,c,29)
+                  t(d,54,770,e,29)
+              d.line((54,854,654,854),fill=brass,width=2)
+              if sec>=25:
+                  t(d,54,890,'Hear the full recordings',34,'DejaVuSerif.ttf')
+                  t(d,54,935,'inside Soft60.',34,'DejaVuSerif-Italic.ttf')
+                  t(d,54,1000,'SOFT60.APP  /  LINK IN BIO',21,'DejaVuSans-Bold.ttf',brass)
+              else:
+                  t(d,54,895,'ORIGINAL RECORDING',21,'DejaVuSansMono.ttf',brass)
+                  t(d,54,941,'With Shania Khan',31,'DejaVuSerif-Italic.ttf')
+              d.rectangle((54,1055,654,1060),outline=brass)
+              d.rectangle((54,1055,54+int(600*(i+1)/560),1060),fill=brass)
+              im.save(f'/tmp/frames/{i:04d}.jpg',quality=91)
+              if i in (0,140,270,400,530):
+                  im.resize((360,640)).save(f'public-media/soft60-pin2-dec13-preview-{i:03d}.jpg',quality=85)
           PY
-          test "$(stat -c%s "$out")" -lt 8000000
+          out=public-media/soft60-pin2-private-suite-dec13-2026.mp4
+          ffmpeg -v error -y -framerate 20 -i /tmp/frames/%04d.jpg -i /tmp/voice.wav -t 28 -c:v libx264 -pix_fmt yuv420p -crf 20 -c:a aac -b:a 128k -movflags +faststart "$out"
+          ffmpeg -v error -i "$out" -f null -
+          test "$(stat -c%s "$out")" -gt 10000
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add "$out"
-          git commit -m 'media: original Sunday boundary edit December 13'
+          git add "$out" public-media/soft60-pin2-dec13-preview-*.jpg
+          git commit -m 'media: second pin four genuine Private Suite excerpts December 13'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
-          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 45 -D /tmp/headers -o /tmp/check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$out"
-          grep -i 'content-type: image/jpeg' /tmp/headers
-          cmp /tmp/check.jpg "$out"
+          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 45 -D /tmp/headers -o /tmp/check.mp4 "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$out"
+          grep -i 'content-type: video/mp4' /tmp/headers
+          cmp /tmp/check.mp4 "$out"
           echo "Verified media commit: $sha"
