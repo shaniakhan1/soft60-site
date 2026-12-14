@@ -1,4 +1,4 @@
-name: Soft60 Monday before the inbox practice
+name: Soft60 Monday convenience audit editorial
 on:
   push:
     branches: [social-reel-media]
@@ -12,76 +12,59 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render and verify original Monday grounding practice
+      - name: Render and verify original editorial still
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p public-media /tmp/frames
+          mkdir -p public-media
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          if ! command -v ffmpeg >/dev/null; then
-            npm install --prefix /tmp/soft60-tools ffmpeg-static
-            export PATH="/tmp/soft60-tools/node_modules/ffmpeg-static:$PATH"
-          fi
-          command -v ffmpeg
-          curl -fLsS --retry 3 --max-time 60 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/soft60-assets/audio/pink-noise_3d3801f1.mp3' -o /tmp/ambient.mp3
-          test "$(stat -c%s /tmp/ambient.mp3)" -gt 10000
           python3 - <<'PY'
           from PIL import Image, ImageDraw, ImageFont
-          import math
-          W,H=720,1280
+          W,H=1080,1350
+          im=Image.new('RGB',(W,H),'#F1E9D5'); d=ImageDraw.Draw(im)
           F='/usr/share/fonts/truetype/dejavu/'
-          paper='#F4DCD2'; ink='#242C4C'; red='#B6322B'; white='#FFF5E5'
-          stages=[
-            ('BEFORE THE INBOX','Monday can have','your calendar.','Not your first 15 seconds.'),
-            ('01 / FEEL THE FLOOR','Rest both feet','on the ground.','Notice where they make contact.'),
-            ('02 / RELEASE','Let your hands','rest open.','No need to hold anything.'),
-            ('03 / CHOOSE','One ordinary','breath.','Then choose your first task.')]
-          def t(d,x,y,s,z,face='DejaVuSans.ttf',color=ink):
+          ink='#252A27'; red='#AF302A'; pale='#DBD7C2'
+          def t(x,y,s,z,face='DejaVuSans.ttf',c=ink):
               f=ImageFont.truetype(F+face,z)
               b=d.textbbox((x,y),s,font=f,anchor='lt')
-              assert b[0]>=45 and b[2]<=660 and b[3]<=1120,(s,b)
-              d.text((x,y),s,font=f,fill=color,anchor='lt')
-          for i in range(360):
-              sec=i/20; k=0 if sec<3 else min(3,1+int((sec-3)/5))
-              im=Image.new('RGB',(W,H),paper);d=ImageDraw.Draw(im)
-              t(d,58,130,'S O F T 6 0    /    MONDAY EDIT',22,'DejaVuSans-Bold.ttf')
-              d.line((58,174,652,174),fill=ink,width=2)
-              n,a,b,c=stages[k]
-              t(d,58,212,n,22,'DejaVuSansMono.ttf',red)
-              t(d,58,268,a,52,'DejaVuSerif.ttf')
-              t(d,58,340,b,52,'DejaVuSerif-Italic.ttf')
-              t(d,58,422,c,25)
-              # Original analogue timer, not an app UI. Arc follows elapsed practice.
-              cx,cy,r=355,760,191
-              d.ellipse((cx-r,cy-r,cx+r,cy+r),fill=ink)
-              for j in range(60):
-                  ang=math.radians(j*6-90); r1=170 if j%5==0 else 177
-                  d.line((cx+r1*math.cos(ang),cy+r1*math.sin(ang),cx+183*math.cos(ang),cy+183*math.sin(ang)),fill=white,width=3 if j%5==0 else 1)
-              progress=max(0,min(1,(sec-3)/15))
-              if progress>0:d.arc((cx-155,cy-155,cx+155,cy+155),-90,-90+360*progress,fill='#F0A18F',width=10)
-              remaining=max(1,math.ceil(18-sec)) if k else 15
-              f=ImageFont.truetype(F+'DejaVuSerif.ttf',94)
-              d.text((cx,cy-9),str(remaining),font=f,fill=white,anchor='mm')
-              f=ImageFont.truetype(F+'DejaVuSansMono.ttf',19)
-              d.text((cx,cy+70),'SECONDS',font=f,fill=white,anchor='mm')
-              d.line((58,1000,652,1000),fill=ink,width=2)
-              t(d,58,1020,'YOUR DAY DOES NOT BEGIN WITH A NOTIFICATION.',19,'DejaVuSans-Bold.ttf',red)
-              t(d,58,1060,'SOUND: PINK NOISE FROM SOFT60 RESTORE',17,'DejaVuSansMono.ttf')
-              im.save(f'/tmp/frames/{i:04d}.jpg',quality=90)
-              if i in (0,80,180,280):
-                  im.resize((360,640)).save(f'public-media/soft60-inbox-dec14-preview-{i:03d}.jpg',quality=88)
+              assert b[0]>=60 and b[2]<=1020 and b[3]<=1290,(s,b)
+              d.text((x,y),s,font=f,fill=c,anchor='lt')
+          t(74,72,'S O F T 6 0     /     MONEY IS A FREQUENCY',23,'DejaVuSansMono.ttf',red)
+          d.line((74,118,1006,118),fill=red,width=3)
+          t(74,159,'THE CONVENIENCE AUDIT',30,'DejaVuSans-Bold.ttf',red)
+          t(74,230,'The cheapest option',67,'DejaVuSerif.ttf')
+          t(74,317,'can cost you your',67,'DejaVuSerif.ttf')
+          t(74,405,'whole afternoon.',75,'DejaVuSerif-Italic.ttf',red)
+          # Editorial receipt: a fictional comparison, not an app interface.
+          d.rounded_rectangle((74,530,1006,935),radius=8,fill='#FDF9ED',outline=ink,width=3)
+          t(108,566,'EXAMPLE / THE REAL RECEIPT',25,'DejaVuSansMono.ttf')
+          d.line((108,613,972,613),fill=ink,width=2)
+          t(108,655,'$12',117,'DejaVuSerif.ttf',red)
+          t(415,674,'SAVED AT CHECKOUT',27,'DejaVuSans-Bold.ttf')
+          d.line((108,790,972,790),fill=ink,width=2)
+          t(108,821,'+ 2 errands',55,'DejaVuSerif.ttf')
+          t(670,833,'+ 40 MINUTES',25,'DejaVuSans-Bold.ttf')
+          t(74,980,'Before you choose, count three things:',31,'DejaVuSans.ttf')
+          for x,label in [(74,'PRICE'),(390,'TIME'),(706,'EFFORT')]:
+              d.rectangle((x,1036,x+300,1111),fill=pale)
+              t(x+22,1059,label,27,'DejaVuSans-Bold.ttf')
+          t(74,1155,'Sometimes it is worth it. Sometimes it is not.',31,'DejaVuSerif-Italic.ttf')
+          d.line((74,1220,1006,1220),fill=red,width=3)
+          t(74,1251,'RICH GRANDMA ENERGY     /     THE MONDAY EDIT',21,'DejaVuSansMono.ttf',red)
+          out='public-media/soft60-convenience-audit-dec14-pm-2026.jpg'
+          im.save(out,quality=94,subsampling=0)
+          with Image.open(out) as q:
+              assert q.size==(1080,1350) and q.format=='JPEG'
+              q.verify()
           PY
-          out=public-media/soft60-before-inbox-dec14-am-2026.mp4
-          ffmpeg -v error -y -framerate 20 -i /tmp/frames/%04d.jpg -stream_loop -1 -i /tmp/ambient.mp3 -t 18 -af 'volume=0.18,afade=t=in:d=0.3,afade=t=out:st=17.6:d=0.4' -c:v libx264 -pix_fmt yuv420p -crf 20 -c:a aac -b:a 128k -movflags +faststart "$out"
-          ffmpeg -v error -i "$out" -f null -
-          test "$(stat -c%s "$out")" -gt 10000
+          out=public-media/soft60-convenience-audit-dec14-pm-2026.jpg
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add "$out" public-media/soft60-inbox-dec14-preview-*.jpg
-          git commit -m 'media: Monday before the inbox grounding practice December 14'
+          git add "$out"
+          git commit -m 'media: original Monday convenience audit December 14'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
-          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 45 -D /tmp/headers -o /tmp/check.mp4 "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$out"
-          grep -i 'content-type: video/mp4' /tmp/headers
-          cmp /tmp/check.mp4 "$out"
+          curl -fLsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 45 -D /tmp/headers -o /tmp/check.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$out"
+          grep -i 'content-type: image/jpeg' /tmp/headers
+          cmp /tmp/check.jpg "$out"
           echo "Verified media commit: $sha"
