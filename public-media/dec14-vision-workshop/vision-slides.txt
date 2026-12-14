@@ -1,0 +1,9 @@
+file 'vision-reel-01.jpg'
+duration 4
+file 'vision-reel-02.jpg'
+duration 4
+file 'vision-reel-03.jpg'
+duration 4
+file 'vision-reel-04.jpg'
+duration 4
+file 'vision-reel-04.jpg'
