@@ -1,4 +1,4 @@
-name: Soft60 vision workshop launch creative
+name: Soft60 Dec 15 morning workshop editorial
 on:
   push:
     branches: [social-reel-media]
@@ -12,95 +12,82 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render original workshop editorial graphics and reel
+      - name: Render workshop practice carousel
         shell: bash
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
+          curl -fLsS --retry 3 'https://v3b.fal.media/files/b/0ab2fc66/jvl4LDLwUxu2SrrXkJ0eF_IMG_5182.jpg' -o /tmp/actual-attunement.jpg
           python3 - <<'PY'
           from PIL import Image, ImageDraw, ImageFont
-          import os, math
-          W,H=1080,1350
-          D='/usr/share/fonts/truetype/dejavu/'
-          os.makedirs('public-media/dec14-vision-workshop',exist_ok=True)
-          def f(n,b=False,serif=False):
-              return ImageFont.truetype(D+('DejaVuSerif'+('-Bold' if b else '')+'.ttf' if serif else 'DejaVuSans'+('-Bold' if b else '')+'.ttf'),n)
-          def draw_lines(d, lines, start, sizes, colors, spacing):
-              y=start
-              for s,n,c in zip(lines,sizes,colors):
-                  font=f(n,b=True)
-                  b=d.textbbox((0,0),s,font=font)
-                  if b[2]>920: raise ValueError((s,b))
-                  d.text((75,y),s,font=font,fill=c)
-                  y+=spacing
-          def base(bg='#111A30',tag='SOFT60 / DECEMBER 18',width=1080,height=1350):
-              im=Image.new('RGB',(width,height),bg);d=ImageDraw.Draw(im)
-              d.rectangle((34,33,width-34,height-33),outline='#E9C66D',width=3)
-              d.text((76,81),tag,font=f(24,True),fill='#E9C66D')
-              d.line((76,137,width-76,137),fill='#E9C66D',width=3)
+          import os
+          p='public-media/dec15-am-attunement'
+          os.makedirs(p,exist_ok=True)
+          root='/usr/share/fonts/truetype/dejavu/'
+          def font(n, serif=False, bold=False):
+              return ImageFont.truetype(root+('DejaVuSerif' if serif else 'DejaVuSans')+('-Bold' if bold else '')+'.ttf',n)
+          def text(d,x,y,s,n,c,serif=False,bold=False):
+              f=font(n,serif,bold)
+              assert x+d.textlength(s,font=f)<1040,(s,n)
+              d.text((x,y),s,font=f,fill=c)
+          def base(bg,fg,num):
+              im=Image.new('RGB',(1080,1350),bg);d=ImageDraw.Draw(im)
+              text(d,64,65,'SOFT60     /     FIELD NOTES',24,fg,bold=True)
+              d.line((64,115,1016,115),fill=fg,width=2)
+              d.line((64,1204,1016,1204),fill=fg,width=2)
+              text(d,64,1240,'VISION BOARD WORKSHOP   •   DEC 18',23,fg,bold=True)
+              text(d,935,1240,num,23,fg)
               return im,d
-          R='public-media/dec14-vision-workshop/'
-          # Reel frames, full-screen 9:16. Headlines intentionally large, punchy.
-          reels=[
-           (['YOUR VISION','BOARD IS NOT','THE PROBLEM.'],['#F4EAD6','#F4EAD6','#F6B55F'],'#111A30','THE BOARD IS A PICTURE. THE LIFE IS A PRACTICE.'),
-           (['YOU CAN\'T','PIN YOUR WAY','OUT OF CHAOS.'],['#F4EAD6','#F4EAD6','#F6B55F'],'#8B292C','CREATE ROOM FOR WHAT YOU KEEP SAYING YOU WANT.'),
-           (['ONE IMAGE.','ONE DECISION.','ONE RECEIPT.'],['#F4EAD6','#F4EAD6','#F6B55F'],'#153E3A','WE ARE BUILDING SOMETHING YOU CAN ACTUALLY LIVE.'),
-           (['FRIDAY.','NOON CT.','INSIDE SOFT60.'],['#F4EAD6','#F4EAD6','#F6B55F'],'#111A30','JOIN THE APP. FIND THE WORKSHOP IN TODAY > SESSIONS.')
-          ]
-          for i,(lines,colors,bg,footer) in enumerate(reels,1):
-              im,d=base(bg,tag='SOFT60 / THE VISION BOARD WORKSHOP',height=1920)
-              draw_lines(d,lines,540,[70,70,70],colors,126)
-              d.line((76,1220,1000,1220),fill='#E9C66D',width=4)
-              # split footer
-              words=footer.split();part='';out=[]
-              for word in words:
-                  trial=(part+' '+word).strip()
-                  if d.textbbox((0,0),trial,font=f(31))[2]>875:
-                      out.append(part);part=word
-                  else: part=trial
-              out.append(part)
-              for j,s in enumerate(out):d.text((76,1290+j*65),s,font=f(31),fill='#F4EAD6')
-              d.text((76,1750),f'{i:02d} / 04',font=f(28),fill='#E9C66D')
-              im.save(R+f'vision-reel-{i:02d}.jpg',quality=89,optimize=True)
-          slides=[
-           ('YOUR VISION BOARD','NEEDS RECEIPTS.','NOT ANOTHER PRETTY COLLAGE.'),
-           ('YOU WANT MORE MONEY?','WHAT IS THE FIRST','ACTUAL MONEY MOVE?'),
-           ('YOU WANT PEACE?','WHAT DO YOU STOP','SAYING YES TO?'),
-           ('YOU WANT FREEDOM?','WHICH HOUR OF','THE WEEK IS YOURS?'),
-           ('BRING ONE IMAGE.','WE WILL GIVE IT','A REAL NEXT STEP.')
-          ]
-          for i,(a,b,c) in enumerate(slides,1):
-              im,d=base(['#8B292C','#111A30','#153E3A','#2A203F','#111A30'][i-1],tag='VISION BOARD WITH RECEIPTS / '+str(i))
-              draw_lines(d,[a,b,c],345,[52,57,45],['#F6B55F','#F4EAD6','#F4EAD6'],145)
-              d.line((76,944,1003,944),fill='#E9C66D',width=3)
-              d.text((76,1000),'FRIDAY DEC 18  /  12 PM CENTRAL',font=f(29,True),fill='#E9C66D')
-              d.text((76,1100),'SIGN UP FOR SOFT60  /  LINK IN BIO',font=f(23,True),fill='#F4EAD6')
-              d.text((76,1200),'WORKSHOP IS INSIDE THE APP',font=f(22),fill='#F4EAD6')
-              im.save(R+f'vision-carousel-{i:02d}.jpg',quality=89,optimize=True)
-          im,d=base('#8B292C',tag='SOFT60 / YOU ARE INVITED',height=1920)
-          draw_lines(d,['YOUR BOARD','NEEDS A LIFE','BEHIND IT.'],440,[76,76,76],['#F4EAD6','#F4EAD6','#F6B55F'],143)
-          d.line((76,1130,1000,1130),fill='#E9C66D',width=3)
-          for k,s in enumerate(['FRIDAY, DECEMBER 18','NOON TO 1 PM CENTRAL','INSIDE THE SOFT60 APP','SIGN UP THROUGH LINK IN BIO']):d.text((76,1190+k*95),s,font=f(33,True),fill='#F4EAD6')
-          im.save(R+'vision-story.jpg',quality=89,optimize=True)
-          
+          im,d=base('#212D28','#E9E7D9','01')
+          text(d,64,190,'Before you choose',75,'#E9E7D9',True)
+          text(d,64,280,'a photograph,',75,'#E9E7D9',True)
+          text(d,64,370,'choose how you',75,'#E9E7D9',True)
+          text(d,64,460,'want to feel.',92,'#E2B35B',True)
+          # Editorial abstract sun and open window, not a product mockup.
+          d.rectangle((65,647,1015,1105),fill='#C1C9B4')
+          d.ellipse((424,681,714,971),fill='#E2B35B')
+          d.polygon([(65,1020),(352,820),(650,1105),(65,1105)],fill='#485D4F')
+          d.polygon([(476,1105),(802,854),(1015,963),(1015,1105)],fill='#657C69')
+          d.rectangle((65,647,1015,1105),outline='#E9E7D9',width=3)
+          d.line((540,647,540,1105),fill='#212D28',width=9)
+          d.line((65,876,1015,876),fill='#212D28',width=9)
+          text(d,64,1140,'A 30-second practice before the board.',29,'#E9E7D9')
+          im.save(p+'/01.jpg',quality=92,optimize=True)
+          im,d=base('#F1ECDD','#212D28','02')
+          text(d,64,165,'Start with the',59,'#212D28',True)
+          text(d,64,237,'woman who is here.',59,'#212D28',True)
+          screen=Image.open('/tmp/actual-attunement.jpg').convert('RGB')
+          screen.thumbnail((385,795))
+          x,y=64,359
+          d.rounded_rectangle((x-7,y-7,x+screen.width+7,y+screen.height+7),radius=11,fill='#212D28')
+          im.paste(screen,(x,y))
+          for j,s in enumerate(['Feet on the floor.','Let your jaw rest.','Take one ordinary','breath.','Name how you','feel right now.']):
+              text(d,505,410+j*72,s,32,'#212D28',serif=(j>=4),bold=(j>=4))
+          text(d,505,945,'ACTUAL SOFT60 SCREEN',22,'#506652',bold=True)
+          im.save(p+'/02.jpg',quality=92,optimize=True)
+          im,d=base('#762D38','#FAEDDC','03')
+          text(d,64,183,'What do you want',67,'#FAEDDC',True)
+          text(d,64,265,'an ordinary Tuesday',67,'#FAEDDC',True)
+          text(d,64,347,'to feel like?',86,'#E9C16E',True)
+          d.rectangle((64,510,1016,825),fill='#FAEDDC')
+          text(d,95,554,'ONE WORD:',30,'#762D38',bold=True)
+          text(d,95,619,'_________________',56,'#762D38',True)
+          text(d,95,737,'Choose one image that represents it.',32,'#762D38')
+          text(d,64,895,'Friday, December 18',44,'#FAEDDC',True)
+          text(d,64,954,'Noon–1 PM Central',40,'#FAEDDC',True)
+          text(d,64,1032,'Inside Soft60 • for members',30,'#FAEDDC',bold=True)
+          text(d,64,1090,'Explore Soft60 at the link in bio.',28,'#FAEDDC')
+          im.save(p+'/03.jpg',quality=92,optimize=True)
           PY
-          npm install --no-save ffmpeg-static
-          FFMPEG=$(node -p "require('ffmpeg-static')")
-          cd public-media/dec14-vision-workshop
-          for n in 01 02 03 04; do echo "file 'vision-reel-$n.jpg'" >> vision-slides.txt; echo "duration 4" >> vision-slides.txt; done
-          echo "file 'vision-reel-04.jpg'" >> vision-slides.txt
-          "$FFMPEG" -y -hide_banner -loglevel error -f concat -safe 0 -i vision-slides.txt -f lavfi -i "sine=frequency=165:sample_rate=44100" -filter_complex "[0:v]fps=24,scale=1080:1920,format=yuv420p[v];[1:a]volume=0.014,afade=t=in:st=0:d=1,afade=t=out:st=15:d=1[a]" -map '[v]' -map '[a]' -t 16 -c:v libx264 -preset faster -crf 24 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart vision-workshop-launch-dec14.mp4
-          test -s vision-workshop-launch-dec14.mp4
-          cd ../..
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/dec14-vision-workshop/
-          git commit -m 'media: bold vision workshop conversion set Dec14'
+          git add public-media/dec15-am-attunement/
+          git commit -m 'media: Dec 15 morning workshop attunement exercise'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          for f in vision-workshop-launch-dec14.mp4 vision-carousel-01.jpg vision-carousel-02.jpg vision-carousel-03.jpg vision-carousel-04.jpg vision-carousel-05.jpg vision-story.jpg; do
-            curl -fLsS --retry 3 --retry-all-errors --retry-delay 2 --max-time 50 -o /tmp/checkmedia "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/dec14-vision-workshop/$f"
-            cmp "/tmp/checkmedia" "public-media/dec14-vision-workshop/$f"
+          for f in 01.jpg 02.jpg 03.jpg; do
+            curl -fLsS --retry 3 --retry-all-errors --retry-delay 2 --max-time 45 -o /tmp/checkmedia "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/dec15-am-attunement/$f"
+            cmp /tmp/checkmedia "public-media/dec15-am-attunement/$f"
             echo "VERIFIED $f"
           done
