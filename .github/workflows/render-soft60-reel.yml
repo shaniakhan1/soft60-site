@@ -17,6 +17,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
+          python3 -m pip install --user --break-system-packages imageio-ffmpeg
+          mkdir -p /tmp/soft60-bin
+          ln -s "$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" /tmp/soft60-bin/ffmpeg
+          export PATH="/tmp/soft60-bin:$PATH"
           mkdir -p public-media
           python3 - <<'PY'
           from PIL import Image, ImageDraw, ImageFont
@@ -88,8 +92,8 @@ jobs:
             ffmpeg -hide_banner -loglevel error -y -loop 1 -i /tmp/frame$i.png -t 4 -vf "scale=1440:2560,zoompan=z='1.015+0.00019*on':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=720x1280:fps=30" -c:v libx264 -pix_fmt yuv420p -an /tmp/clip$i.mp4
             echo "file '/tmp/clip$i.mp4'" >> /tmp/clips.txt
           done
-          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i /tmp/clips.txt -c copy -movflags +faststart public-media/dec15-pm-vision-board-probability.mp4
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,codec_name public-media/dec15-pm-vision-board-probability.mp4
+          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i /tmp/clips.txt -f lavfi -i anullsrc=r=48000:cl=stereo -map 0:v -map 1:a -c:v copy -c:a aac -b:a 96k -shortest -movflags +faststart public-media/dec15-pm-vision-board-probability.mp4
+          ffmpeg -hide_banner -i public-media/dec15-pm-vision-board-probability.mp4 -f null -
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
           git add public-media/dec15-pm-vision-board-probability.mp4
