@@ -1,4 +1,4 @@
-name: Soft60 Dec 16 afternoon color vision board Reel
+name: Soft60 Dec 16 evening workshop FAQ
 on:
   push:
     branches: [social-reel-media]
@@ -12,71 +12,83 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render original editorial Reel using founder website photography
+      - name: Render and verify workshop editorial carousel
         shell: bash
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          npm install --prefix /tmp/soft60-render ffmpeg-static
-          FFMPEG=/tmp/soft60-render/node_modules/ffmpeg-static/ffmpeg
-          "$FFMPEG" -version | head -n 1
-          curl -fLsS --retry 3 https://soft60.app/assets/vision-board-before.webp -o /tmp/before.webp
-          curl -fLsS --retry 3 https://soft60.app/assets/vision-board-after.webp -o /tmp/after.webp
-          mkdir -p /tmp/soft60frames public-media/2026-12-16-afternoon-workshop
+          curl -fLsS --retry 3 'https://v3b.fal.media/files/b/0ab2fc67/GbFU-tGwbVYPBFl8Gx20F_Shania%20Headshot.JPG' -o /tmp/shania.jpg
+          mkdir -p public-media/2026-12-16-evening-workshop
           python3 - <<'PY'
           from PIL import Image, ImageDraw, ImageFont, ImageOps
-          import math
+          from pathlib import Path
+          out=Path('public-media/2026-12-16-evening-workshop')
           R='/usr/share/fonts/truetype/dejavu/'
+          cream='#F7F0DF'; ink='#241F1B'; wine='#682F39'; gold='#D8BC85'
           def font(n,serif=False,bold=False):
               return ImageFont.truetype(R+('DejaVuSerif' if serif else 'DejaVuSans')+('-Bold' if bold else '')+'.ttf',n)
-          def center(d,y,s,n,c,serif=False,bold=False):
+          def txt(d,x,y,s,n,c,serif=False,bold=False,maxw=900):
               f=font(n,serif,bold)
-              assert d.textlength(s,font=f)<610,(s,n)
-              d.text((360,y),s,font=f,fill=c,anchor='mt')
-          a=ImageOps.fit(Image.open('/tmp/before.webp').convert('RGB'),(470,588))
-          b=ImageOps.fit(Image.open('/tmp/after.webp').convert('RGB'),(470,588))
-          assert a.size==b.size
-          cream='#F6EBD3'; gold='#E1BC75'; burg='#451C28'
-          for i in range(384):
-              t=i/24
-              im=Image.new('RGB',(720,1280),burg); d=ImageDraw.Draw(im)
-              center(d,106,'SOFT60  /  THE VISION BOARD EDIT',19,gold,bold=True)
-              d.line((75,142,645,142),fill=gold,width=1)
-              if t<4:
-                  center(d,176,'Your vision board',43,cream,True)
-                  center(d,230,'should earn its color.',43,cream,True)
-                  center(d,1002,'Start in black and white.',27,gold)
-              elif t<8:
-                  center(d,176,'A photograph is a wish.',40,cream,True)
-                  center(d,230,'An action is evidence.',42,cream,True)
-                  center(d,1002,'Example: book the first step.',26,gold)
-              elif t<12:
-                  center(d,176,'One small move.',47,cream,True)
-                  center(d,230,'One picture in color.',44,cream,True)
-                  center(d,1002,'The new vision board in Soft60.',25,gold)
-              else:
-                  center(d,176,'Build yours live.',48,cream,True)
-                  center(d,234,'Friday, December 18',37,cream,True)
-                  center(d,958,'Noon–1 PM CT',35,cream,True)
-                  center(d,1004,'Inside Soft60  /  For members',24,gold,bold=True)
-                  center(d,1043,'Explore at the link in bio.',25,cream)
-              f=max(0,min(1,(t-7.7)/1.6)); f=f*f*(3-2*f)
-              photo=Image.blend(a,b,f)
-              d.rectangle((119,318,600,917),fill=gold)
-              im.paste(photo,(125,324))
-              im.save('/tmp/soft60frames/%04d.jpg'%i,quality=93,subsampling=0)
+              assert d.textlength(s,font=f)<=maxw,(s,n,d.textlength(s,font=f))
+              d.text((x,y),s,font=f,fill=c,anchor='lt')
+          def base(num,bg=cream,fg=ink):
+              im=Image.new('RGB',(1080,1350),bg); d=ImageDraw.Draw(im)
+              txt(d,76,64,'SOFT60     /     THE WORKSHOP EDIT',24,fg,bold=True)
+              d.line((76,112,1004,112),fill=fg,width=2)
+              d.line((76,1227,1004,1227),fill=fg,width=2)
+              txt(d,76,1256,'FRIDAY 18 DEC  /  NOON CENTRAL',25,fg,bold=True)
+              txt(d,945,1256,num,25,fg,maxw=60)
+              return im,d
+          im,d=base('01')
+          p=ImageOps.fit(Image.open('/tmp/shania.jpg').convert('RGB'),(420,815),centering=(.5,.37))
+          im.paste(p,(584,190))
+          txt(d,76,220,'Bring a',79,wine,True,maxw=500)
+          txt(d,76,317,'photo.',79,wine,True,maxw=500)
+          txt(d,76,459,'Not a',79,ink,True,maxw=500)
+          txt(d,76,556,'perfect',79,ink,True,maxw=500)
+          txt(d,76,653,'life.',79,ink,True,maxw=500)
+          txt(d,76,835,'A live workshop',33,ink,maxw=500)
+          txt(d,76,884,'with Shania Khan.',33,ink,maxw=500)
+          txt(d,76,1076,'THE VISION BOARD WORKSHOP',34,wine,bold=True)
+          txt(d,76,1131,'What to bring. What we will do. Swipe →',29,ink)
+          im.save(out/'01.jpg',quality=93,subsampling=0)
+          im,d=base('02',wine,cream)
+          txt(d,76,190,'The assignment',74,cream,True)
+          txt(d,76,280,'before Friday:',74,cream,True)
+          for y,num,head,sub in [(465,'01','Choose one image.','A photo or screenshot you genuinely want.'),(704,'02','Name the real desire.','What would it change about your actual life?'),(943,'03','Find one possible move.','Something small enough to do this week.')]:
+              txt(d,76,y,num,30,gold,bold=True)
+              txt(d,156,y-8,head,45,cream,True,maxw=848)
+              txt(d,156,y+62,sub,29,cream,maxw=848)
+              d.line((156,y+126,1004,y+126),fill=gold,width=1)
+          im.save(out/'02.jpg',quality=93,subsampling=0)
+          im,d=base('03')
+          txt(d,76,194,'Where do I go?',76,wine,True)
+          txt(d,76,335,'INSIDE SOFT60',30,wine,bold=True)
+          txt(d,76,403,'The live workshop is',60,ink,True)
+          txt(d,76,480,'for Soft60 members.',60,ink,True)
+          d.rectangle((76,638,1004,920),fill=wine)
+          txt(d,118,682,'Friday, December 18',56,cream,True,maxw=840)
+          txt(d,118,758,'12–1 PM CT',62,cream,True,maxw=840)
+          txt(d,118,845,'Live with Shania Khan',29,cream,maxw=840)
+          txt(d,76,1024,'Explore Soft60 at the link in bio.',38,ink)
+          txt(d,76,1100,'Save this so you remember.',32,wine)
+          im.save(out/'03.jpg',quality=93,subsampling=0)
+          for p in out.glob('*.jpg'):
+              with Image.open(p) as im:
+                  assert im.size==(1080,1350) and im.format=='JPEG'
+                  im.verify()
+              assert p.stat().st_size<8000000
           PY
-          p=public-media/2026-12-16-afternoon-workshop/earn-its-color.mp4
-          "$FFMPEG" -hide_banner -loglevel error -framerate 24 -i /tmp/soft60frames/%04d.jpg -f lavfi -i anullsrc=r=48000:cl=stereo -c:v libx264 -pix_fmt yuv420p -crf 19 -c:a aac -b:a 96k -shortest -movflags +faststart "$p"
-          "$FFMPEG" -hide_banner -i "$p" -f null - 2>&1 | tail -n 15
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add "$p"
-          git commit -m 'media: Dec 16 afternoon vision board color reveal'
+          git add public-media/2026-12-16-evening-workshop
+          git commit -m 'media: Dec 16 workshop FAQ carousel'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/check "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$p"
-          cmp /tmp/check "$p"
-          grep -i 'content-type: video/mp4' /tmp/headers
-          echo VERIFIED_MP4_REEL
+          for p in public-media/2026-12-16-evening-workshop/*.jpg; do
+            curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/check "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$p"
+            cmp /tmp/check "$p"
+            grep -i 'content-type: image/jpeg' /tmp/headers
+          done
+          echo VERIFIED_JPEG_CAROUSEL
