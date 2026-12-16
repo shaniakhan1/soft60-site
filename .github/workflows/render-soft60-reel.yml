@@ -1,4 +1,4 @@
-name: Soft60 Dec 15 afternoon workshop film
+name: Soft60 Dec 15 evening workshop carousel
 on:
   push:
     branches: [social-reel-media]
@@ -12,96 +12,86 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render original editorial film
+      - name: Render and verify original workshop carousel
         shell: bash
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          python3 -m pip install --user --break-system-packages imageio-ffmpeg
-          mkdir -p /tmp/soft60-bin
-          ln -s "$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" /tmp/soft60-bin/ffmpeg
-          export PATH="/tmp/soft60-bin:$PATH"
-          mkdir -p public-media
           python3 - <<'PY'
           from PIL import Image, ImageDraw, ImageFont
+          import os, math, random
+          P='public-media/2026-12-15-evening-workshop'
+          os.makedirs(P,exist_ok=True)
           root='/usr/share/fonts/truetype/dejavu/'
-          def font(n,s=False,b=False):
-              return ImageFont.truetype(root+('DejaVuSerif' if s else 'DejaVuSans')+('-Bold' if b else '')+'.ttf',n)
-          def t(d,x,y,msg,n,c,s=False,b=False):
-              f=font(n,s,b)
-              assert x+d.textlength(msg,font=f)<680,(msg,n)
-              d.text((x,y),msg,font=f,fill=c)
-          cream='#F3EADB'; ink='#262D27'; red='#842F41'; gold='#E8B864'
-          for i in range(4):
-              bg,fg=[(ink,cream),(cream,ink),(red,cream),(ink,cream)][i]
-              im=Image.new('RGB',(720,1280),bg);d=ImageDraw.Draw(im)
-              t(d,46,100,'SOFT60  /  THE 2027 EDIT',19,fg,b=True)
-              d.line((46,148,674,148),fill=fg,width=2)
+          def f(n,serif=False,bold=False):
+              return ImageFont.truetype(root+('DejaVuSerif' if serif else 'DejaVuSans')+('-Bold' if bold else '')+'.ttf',n)
+          def t(d,x,y,s,n,c,serif=False,bold=False):
+              font=f(n,serif,bold)
+              assert x+d.textlength(s,font=font)<1040,(s,n)
+              d.text((x,y),s,font=font,fill=c)
+          def rule(d,y,c):
+              d.line((66,y,1014,y),fill=c,width=2)
+          cream='#F4E8CE'; ink='#162C28'; orange='#F8A35C'; violet='#4F315D'; pale='#E9CEE3'
+          for i in range(3):
+              bg,fg=[(ink,cream),(pale,violet),(violet,cream)][i]
+              im=Image.new('RGB',(1080,1350),bg);d=ImageDraw.Draw(im)
+              t(d,66,58,'SOFT60  /  THE 2027 WORKSHOP EDIT',26,fg,bold=True)
+              rule(d,112,fg)
               if i==0:
-                  t(d,46,220,'Your vision board',49,fg,True)
-                  t(d,46,283,'is not a lottery',54,fg,True)
-                  t(d,46,352,'ticket.',86,gold,True)
-                  # Graphic ticket with perforated edge; explicitly illustrative
-                  d.rounded_rectangle((94,548,626,934),radius=18,fill=cream)
-                  for y in range(570,930,34):
-                      d.ellipse((83,y,105,y+22),fill=bg);d.ellipse((615,y,637,y+22),fill=bg)
-                  t(d,126,587,'2027',85,red,True)
-                  t(d,126,710,'WISHING IS NOT',27,ink,b=True)
-                  t(d,126,753,'A WEEKLY PLAN.',27,ink,b=True)
-                  d.line((126,822,594,822),fill=red,width=2)
-                  t(d,126,846,'ADMIT ONE: YOU',24,ink,b=True)
-              elif i==1:
-                  t(d,46,215,'Say you want',57,fg,True)
-                  t(d,46,288,'a new client.',66,red,True)
-                  t(d,46,405,'One thoughtful pitch a week.',32,fg)
-                  t(d,46,460,'Twelve weeks.',36,fg,b=True)
-                  for j in range(12):
-                      x=47+(j%4)*157;y=565+(j//4)*113
-                      d.rounded_rectangle((x,y,x+137,y+94),radius=8,outline=ink,width=2,fill=('#D9DCCA' if j==0 else cream))
-                      t(d,x+13,y+10,str(j+1).zfill(2),22,ink,b=True)
-                      if j==0:
-                          d.line((x+49,y+56,x+63,y+72,x+96,y+35),fill=red,width=7)
+                  t(d,66,165,'Before you manifest',72,fg,True)
+                  t(d,66,251,'a bigger life,',80,fg,True)
+                  t(d,66,343,'make room for it.',83,orange,True)
+                  # Original illustration: three overlapping calendar pages, one open slot
+                  for x,y,col in [(200,504,'#597467'),(265,553,'#A6B7A1'),(330,602,cream)]:
+                      d.rounded_rectangle((x,y,x+540,y+470),radius=14,fill=col,outline=ink,width=3)
+                  t(d,366,637,'THURSDAY',28,ink,bold=True)
+                  for j in range(4):
+                      y=713+77*j
+                      d.line((366,y,837,y),fill='#A8AC9B',width=2)
+                      if j!=2: d.rounded_rectangle((405,y+12,780,y+56),radius=9,fill='#C5C8B5')
                       else:
-                          d.ellipse((x+57,y+40,x+79,y+62),outline=red,width=2)
-                  t(d,46,949,'12 chances to start a conversation.',29,fg)
-              elif i==2:
-                  t(d,46,220,'You cannot control',50,fg,True)
-                  t(d,46,288,'the outcome.',70,gold,True)
-                  t(d,46,435,'You can create more',48,fg,True)
-                  t(d,46,497,'opportunities for it.',46,fg,True)
-                  d.line((46,680,674,680),fill=gold,width=3)
-                  t(d,46,721,'1  /  Choose a goal.',37,fg)
-                  t(d,46,796,'2  /  Choose a repeatable move.',31,fg)
-                  t(d,46,871,'3  /  Put it on the calendar.',34,fg)
+                          d.rounded_rectangle((405,y+10,780,y+59),radius=9,fill=orange)
+                          t(d,422,y+19,'TIME THAT IS MINE',24,ink,bold=True)
+                  t(d,66,1150,'A 10-minute exercise for tonight.',38,fg)
+              elif i==1:
+                  t(d,66,168,'Do the subtraction',67,fg,True)
+                  t(d,66,251,'before the addition.',67,fg,True)
+                  t(d,66,384,'01  /  Open Restore in Soft60.',36,fg,bold=True)
+                  t(d,66,447,'Choose a quiet practice that fits tonight.',32,fg)
+                  t(d,66,555,'02  /  Look at next week.',36,fg,bold=True)
+                  t(d,66,618,'Circle one optional commitment.',36,fg)
+                  t(d,66,726,'03  /  Give that time back to yourself.',35,fg,bold=True)
+                  t(d,66,789,'Use it for something on your board.',35,fg)
+                  d.rounded_rectangle((66,917,1014,1110),radius=12,fill=violet)
+                  t(d,100,952,'Example: trade one optional errand',36,cream)
+                  t(d,100,1013,'for 20 minutes on your creative project.',32,cream)
               else:
-                  t(d,46,222,'The vision board',52,fg,True)
-                  t(d,46,290,'you will actually',52,fg,True)
-                  t(d,46,355,'live.',95,gold,True)
-                  d.rectangle((46,540,674,865),outline=gold,width=3)
-                  t(d,76,579,'FRIDAY / DECEMBER 18',25,gold,b=True)
-                  t(d,76,637,'Noon to 1 PM CT',43,fg,True)
-                  t(d,76,718,'Live Vision Board Workshop',29,fg)
-                  t(d,76,775,'Inside Soft60 • for members',24,fg,b=True)
-                  t(d,46,940,'Explore Soft60 at the link in bio.',28,fg)
-              d.line((46,1068,674,1068),fill=fg,width=2)
-              t(d,46,1093,'VISION BOARD WORKSHOP',19,fg,b=True)
-              t(d,598,1093,'0'+str(i+1),19,fg)
-              im.save('/tmp/frame%d.png'%i)
+                  t(d,66,175,'A vision board',89,fg,True)
+                  t(d,66,282,'for a life you',93,fg,True)
+                  t(d,66,393,'can actually live.',80,orange,True)
+                  d.rectangle((66,585,1014,1005),outline=orange,width=3)
+                  t(d,105,635,'SOFT60 LIVE',32,orange,bold=True)
+                  t(d,105,705,'Vision Board Workshop',57,fg,True)
+                  t(d,105,802,'Friday, December 18',44,fg)
+                  t(d,105,869,'Noon to 1 PM CT',44,fg)
+                  t(d,105,933,'Inside Soft60  /  For members',30,fg,bold=True)
+                  t(d,66,1140,'Explore Soft60 at the link in bio.',38,fg)
+              rule(d,1232,fg)
+              t(d,66,1255,'RICH GRANDMA ENERGY  /  SOFT POWER',23,fg,bold=True)
+              t(d,966,1255,'0'+str(i+1),23,fg)
+              im.save(P+'/slide-%d.jpg'%(i+1),quality=94,subsampling=0)
           PY
-          for i in 0 1 2 3; do
-            ffmpeg -hide_banner -loglevel error -y -loop 1 -i /tmp/frame$i.png -t 4 -vf "scale=1440:2560,zoompan=z='1.015+0.00019*on':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=720x1280:fps=30" -c:v libx264 -pix_fmt yuv420p -an /tmp/clip$i.mp4
-            echo "file '/tmp/clip$i.mp4'" >> /tmp/clips.txt
-          done
-          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i /tmp/clips.txt -f lavfi -i anullsrc=r=48000:cl=stereo -map 0:v -map 1:a -c:v copy -c:a aac -b:a 96k -shortest -movflags +faststart public-media/dec15-pm-vision-board-probability.mp4
-          ffmpeg -hide_banner -i public-media/dec15-pm-vision-board-probability.mp4 -f null -
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/dec15-pm-vision-board-probability.mp4
-          git commit -m 'media: Dec 15 workshop opportunities film'
+          git add public-media/2026-12-15-evening-workshop
+          git commit -m 'media: Dec 15 evening workshop subtraction carousel'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          curl -fLsS --retry 3 --retry-all-errors --retry-delay 2 --max-time 45 -D /tmp/headers -o /tmp/checkmedia "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/dec15-pm-vision-board-probability.mp4"
-          cmp /tmp/checkmedia public-media/dec15-pm-vision-board-probability.mp4
-          cat /tmp/headers
-          echo "VERIFIED MP4"
+          for i in 1 2 3; do
+            p="public-media/2026-12-15-evening-workshop/slide-$i.jpg"
+            curl -fLsS --retry 3 --retry-all-errors --max-time 35 -D /tmp/headers -o /tmp/check "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$p"
+            cmp /tmp/check "$p"
+            grep -i 'content-type: image/jpeg' /tmp/headers
+          done
+          echo VERIFIED_JPEG_CAROUSEL
