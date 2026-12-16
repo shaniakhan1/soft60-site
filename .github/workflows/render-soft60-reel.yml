@@ -17,7 +17,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          command -v ffmpeg
+          npm install --prefix /tmp/soft60-render ffmpeg-static
+          FFMPEG=/tmp/soft60-render/node_modules/ffmpeg-static/ffmpeg
+          "$FFMPEG" -version | head -n 1
           curl -fLsS --retry 3 https://soft60.app/assets/vision-board-before.webp -o /tmp/before.webp
           curl -fLsS --retry 3 https://soft60.app/assets/vision-board-after.webp -o /tmp/after.webp
           mkdir -p /tmp/soft60frames public-media/2026-12-16-afternoon-workshop
@@ -65,8 +67,8 @@ jobs:
               im.save('/tmp/soft60frames/%04d.jpg'%i,quality=93,subsampling=0)
           PY
           p=public-media/2026-12-16-afternoon-workshop/earn-its-color.mp4
-          ffmpeg -hide_banner -loglevel error -framerate 24 -i /tmp/soft60frames/%04d.jpg -f lavfi -i anullsrc=r=48000:cl=stereo -c:v libx264 -pix_fmt yuv420p -crf 19 -c:a aac -b:a 96k -shortest -movflags +faststart "$p"
-          ffprobe -v error -show_entries stream=codec_name,width,height -show_entries format=duration,size "$p"
+          "$FFMPEG" -hide_banner -loglevel error -framerate 24 -i /tmp/soft60frames/%04d.jpg -f lavfi -i anullsrc=r=48000:cl=stereo -c:v libx264 -pix_fmt yuv420p -crf 19 -c:a aac -b:a 96k -shortest -movflags +faststart "$p"
+          "$FFMPEG" -hide_banner -i "$p" -f null - 2>&1 | tail -n 15
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
           git add "$p"
