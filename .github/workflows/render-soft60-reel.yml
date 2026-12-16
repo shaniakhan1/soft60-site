@@ -1,4 +1,4 @@
-name: Soft60 Dec 16 morning workshop editorial
+name: Soft60 Dec 16 afternoon color vision board Reel
 on:
   push:
     branches: [social-reel-media]
@@ -12,94 +12,69 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render and verify workshop carousel
+      - name: Render original editorial Reel using founder website photography
         shell: bash
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
+          command -v ffmpeg
+          curl -fLsS --retry 3 https://soft60.app/assets/vision-board-before.webp -o /tmp/before.webp
+          curl -fLsS --retry 3 https://soft60.app/assets/vision-board-after.webp -o /tmp/after.webp
+          mkdir -p /tmp/soft60frames public-media/2026-12-16-afternoon-workshop
           python3 - <<'PY'
-          from PIL import Image, ImageDraw, ImageFont
-          import os, random
-          P='public-media/2026-12-16-morning-workshop'
-          os.makedirs(P,exist_ok=True)
+          from PIL import Image, ImageDraw, ImageFont, ImageOps
+          import math
           R='/usr/share/fonts/truetype/dejavu/'
           def font(n,serif=False,bold=False):
               return ImageFont.truetype(R+('DejaVuSerif' if serif else 'DejaVuSans')+('-Bold' if bold else '')+'.ttf',n)
-          def t(d,x,y,s,n,c,serif=False,bold=False):
+          def center(d,y,s,n,c,serif=False,bold=False):
               f=font(n,serif,bold)
-              assert x+d.textlength(s,font=f)<1040,(s,n)
-              d.text((x,y),s,font=f,fill=c)
-          def rule(d,y,c): d.line((64,y,1016,y),fill=c,width=2)
-          ivory='#F6EDD8'; red='#862C31'; ink='#262D25'; gold='#D3A85D'; sage='#B9C3A3'
-          for i in range(3):
-              bg,fg=[(red,ivory),(ivory,ink),(sage,ink)][i]
-              im=Image.new('RGB',(1080,1350),bg);d=ImageDraw.Draw(im)
-              t(d,64,55,'SOFT60   /   THE VISION BOARD EDIT',25,fg,bold=True)
-              rule(d,110,fg)
-              if i==0:
-                  t(d,64,157,'Would you still',84,fg,True)
-                  t(d,64,255,'want it if nobody',78,fg,True)
-                  t(d,64,352,'could see it?',96,gold,True)
-                  # Illustrated editorial postcard: quiet breakfast, open window.
-                  d.rectangle((183,523,897,1106),fill=ivory)
-                  d.rectangle((204,544,876,1060),fill='#C4D0BB')
-                  d.rectangle((355,560,732,855),fill='#71958D')
-                  d.rectangle((374,579,713,836),fill='#DCE2C5')
-                  d.ellipse((530,600,646,716),fill='#E8BD68')
-                  d.polygon([(374,799),(465,688),(550,785),(630,714),(713,790),(713,836),(374,836)],fill='#819981')
-                  d.line((543,580,543,837),fill='#71958D',width=13)
-                  d.line((374,718,713,718),fill='#71958D',width=10)
-                  d.polygon([(204,544),(345,544),(295,858),(204,899)],fill='#A63D43')
-                  d.polygon([(876,544),(742,544),(790,858),(876,899)],fill='#A63D43')
-                  d.rectangle((204,860,876,1060),fill='#E4C99C')
-                  for y in range(875,1061,34): d.line((204,y,876,y),fill='#C35D52',width=9)
-                  d.ellipse((336,878,614,1038),fill='#F5EDDA',outline=ink,width=3)
-                  d.ellipse((373,899,578,1017),outline=gold,width=4)
-                  d.arc((413,918,543,996),180,355,fill='#B67835',width=23)
-                  d.ellipse((646,881,786,1014),fill=ivory,outline=ink,width=3)
-                  d.ellipse((674,899,758,976),fill='#5D3427',outline=ink,width=2)
-                  d.arc((747,910,802,967),270,90,fill=ink,width=6)
-                  t(d,224,1069,'THE LIFE BEHIND THE PHOTOGRAPH',23,ink,bold=True)
-                  t(d,64,1152,'A question to ask before you open Pinterest.',33,fg)
-              elif i==1:
-                  t(d,64,170,'Take the audience',76,fg,True)
-                  t(d,64,265,'out of the picture.',77,red,True)
-                  t(d,64,410,'01   Pick one photograph you love.',36,fg,bold=True)
-                  t(d,64,500,'02   Imagine nobody ever sees it.',36,fg,bold=True)
-                  t(d,64,590,'03   What would you still want?',36,fg,bold=True)
-                  d.rectangle((64,726,1016,1088),fill=red)
-                  t(d,99,763,'THE HOTEL BREAKFAST',26,gold,bold=True)
-                  t(d,99,826,'Maybe it is not the hotel.',52,ivory,True)
-                  t(d,99,897,'Maybe it is eating breakfast',44,ivory,True)
-                  t(d,99,959,'without being rushed.',51,ivory,True)
-                  t(d,64,1152,'Try the smallest version of that tomorrow.',35,fg)
+              assert d.textlength(s,font=f)<610,(s,n)
+              d.text((360,y),s,font=f,fill=c,anchor='mt')
+          a=ImageOps.fit(Image.open('/tmp/before.webp').convert('RGB'),(470,588))
+          b=ImageOps.fit(Image.open('/tmp/after.webp').convert('RGB'),(470,588))
+          assert a.size==b.size
+          cream='#F6EBD3'; gold='#E1BC75'; burg='#451C28'
+          for i in range(384):
+              t=i/24
+              im=Image.new('RGB',(720,1280),burg); d=ImageDraw.Draw(im)
+              center(d,106,'SOFT60  /  THE VISION BOARD EDIT',19,gold,bold=True)
+              d.line((75,142,645,142),fill=gold,width=1)
+              if t<4:
+                  center(d,176,'Your vision board',43,cream,True)
+                  center(d,230,'should earn its color.',43,cream,True)
+                  center(d,1002,'Start in black and white.',27,gold)
+              elif t<8:
+                  center(d,176,'A photograph is a wish.',40,cream,True)
+                  center(d,230,'An action is evidence.',42,cream,True)
+                  center(d,1002,'Example: book the first step.',26,gold)
+              elif t<12:
+                  center(d,176,'One small move.',47,cream,True)
+                  center(d,230,'One picture in color.',44,cream,True)
+                  center(d,1002,'The new vision board in Soft60.',25,gold)
               else:
-                  t(d,64,164,'Bring the picture.',78,fg,True)
-                  t(d,64,257,'Bring the truth',83,fg,True)
-                  t(d,64,350,'behind it.',96,red,True)
-                  d.rectangle((64,531,1016,1040),fill=ivory)
-                  t(d,100,583,'SOFT60 LIVE',31,red,bold=True)
-                  t(d,100,657,'Vision Board Workshop',56,ink,True)
-                  t(d,100,767,'Friday, December 18',47,ink)
-                  t(d,100,839,'Noon to 1 PM CT',47,ink)
-                  t(d,100,935,'Inside Soft60  /  For members',31,red,bold=True)
-                  t(d,64,1152,'Explore Soft60 at the link in bio.',39,fg)
-              rule(d,1232,fg)
-              t(d,64,1254,'RICH GRANDMA ENERGY  /  SOFT POWER',23,fg,bold=True)
-              t(d,968,1254,'0'+str(i+1),23,fg)
-              im.save(P+'/slide-%d.jpg'%(i+1),quality=94,subsampling=0)
+                  center(d,176,'Build yours live.',48,cream,True)
+                  center(d,234,'Friday, December 18',37,cream,True)
+                  center(d,958,'Noon–1 PM CT',35,cream,True)
+                  center(d,1004,'Inside Soft60  /  For members',24,gold,bold=True)
+                  center(d,1043,'Explore at the link in bio.',25,cream)
+              f=max(0,min(1,(t-7.7)/1.6)); f=f*f*(3-2*f)
+              photo=Image.blend(a,b,f)
+              d.rectangle((119,318,600,917),fill=gold)
+              im.paste(photo,(125,324))
+              im.save('/tmp/soft60frames/%04d.jpg'%i,quality=93,subsampling=0)
           PY
+          p=public-media/2026-12-16-afternoon-workshop/earn-its-color.mp4
+          ffmpeg -hide_banner -loglevel error -framerate 24 -i /tmp/soft60frames/%04d.jpg -f lavfi -i anullsrc=r=48000:cl=stereo -c:v libx264 -pix_fmt yuv420p -crf 19 -c:a aac -b:a 96k -shortest -movflags +faststart "$p"
+          ffprobe -v error -show_entries stream=codec_name,width,height -show_entries format=duration,size "$p"
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-16-morning-workshop
-          git commit -m 'media: Dec 16 morning workshop private desire carousel'
+          git add "$p"
+          git commit -m 'media: Dec 16 afternoon vision board color reveal'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          for i in 1 2 3; do
-            p="public-media/2026-12-16-morning-workshop/slide-$i.jpg"
-            curl -fLsS --retry 3 --retry-all-errors --max-time 35 -D /tmp/headers -o /tmp/check "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$p"
-            cmp /tmp/check "$p"
-            grep -i 'content-type: image/jpeg' /tmp/headers
-          done
-          echo VERIFIED_JPEG_CAROUSEL
+          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/check "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$p"
+          cmp /tmp/check "$p"
+          grep -i 'content-type: video/mp4' /tmp/headers
+          echo VERIFIED_MP4_REEL
