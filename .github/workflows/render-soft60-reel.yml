@@ -1,4 +1,4 @@
-name: Soft60 Dec 17 morning proof file
+name: Soft60 Dec 17 sealed check
 on:
   push:
     branches: [social-reel-media]
@@ -12,85 +12,93 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render original proof file carousel
+      - name: Render and verify original Reel
         shell: bash
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          mkdir -p /tmp/soft60-check public-media
+          curl -fLsS --max-time 25 https://soft60.app/assets/check-sealed.jpg -o /tmp/soft60-check/envelope.jpg || true
           python3 - <<'PY'
-          from PIL import Image, ImageDraw, ImageFont
+          from PIL import Image, ImageDraw, ImageFont, ImageOps
           from pathlib import Path
-          out=Path('public-media/2026-12-17-am-proof-file')
-          out.mkdir(parents=True,exist_ok=True)
+          p=Path('/tmp/soft60-check')
           R='/usr/share/fonts/truetype/dejavu/'
-          ivory='#F4E8D0'; ink='#201D19'; plum='#462735'; gold='#B48C54'; light='#FFF8E8'
+          ink='#24221F'; paper='#F1E6D3'; wine='#4B181E'; gold='#BD9253'
           def font(n,serif=False,bold=False):
               return ImageFont.truetype(R+('DejaVuSerif' if serif else 'DejaVuSans')+('-Bold' if bold else '')+'.ttf',n)
-          def txt(d,x,y,s,n,c,serif=False,bold=False,maxw=940):
+          def txt(d,x,y,s,n,c,serif=False,bold=False,maxw=560):
               while d.textlength(s,font=font(n,serif,bold))>maxw: n-=1
               d.text((x,y),s,font=font(n,serif,bold),fill=c,anchor='lt')
-          def base(num,bg,fg):
-              im=Image.new('RGB',(1080,1350),bg); d=ImageDraw.Draw(im)
-              txt(d,72,60,'SOFT60   /   THE PROOF FILE',24,fg,bold=True)
-              txt(d,970,60,num,24,fg,maxw=50)
-              d.line((72,108,1008,108),fill=fg,width=2)
-              d.line((72,1238,1008,1238),fill=fg,width=2)
-              txt(d,72,1267,'LIVE TOMORROW  /  DEC 18  /  NOON CT',25,fg,bold=True)
+          def base(bg,fg):
+              im=Image.new('RGB',(720,1280),bg); d=ImageDraw.Draw(im)
+              txt(d,58,148,'SOFT60  /  THE 60 BOARD',20,fg,bold=True)
+              d.line((58,187,662,187),fill=fg,width=1)
+              txt(d,58,1090,'LIVE TOMORROW  /  DEC 18  /  NOON CT',19,fg,bold=True)
               return im,d
-          im,d=base('01',plum,ivory)
-          txt(d,72,185,'Before you ask',91,ivory,True)
-          txt(d,72,297,'for more,',102,ivory,True)
-          txt(d,72,441,'look at what',92,'#E1B778',True)
-          txt(d,72,550,'you already did.',92,'#E1B778',True)
-          for i,(x,y,rot) in enumerate([(107,758,-8),(390,742,4),(674,759,-4)]):
-              card=Image.new('RGBA',(284,348),(0,0,0,0)); q=ImageDraw.Draw(card)
-              q.rectangle((7,7,277,340),fill=ivory)
-              txt(q,23,30,'EVIDENCE',20,ink,bold=True,maxw=235)
-              txt(q,23,72,str(i+1).zfill(2),76,plum,True,maxw=235)
-              q.line((23,181,260,181),fill=gold,width=2)
-              for ly in (226,261,296): q.line((23,ly,260,ly),fill='#B4A289',width=2)
-              card=card.rotate(rot,expand=True,resample=Image.Resampling.BICUBIC)
-              im.paste(card,(x,y),card)
-          txt(d,72,1157,'A 3-minute exercise before you build your board.',31,ivory,maxw=936)
-          im.save(out/'01.jpg',quality=94,subsampling=0)
-          im,d=base('02',ivory,ink)
-          txt(d,72,172,'Find three things',76,plum,True)
-          txt(d,72,264,'you made happen.',76,plum,True)
-          for y,num,head,sub in [(425,'01','A decision you finally made.','Even if no one applauded.'),(665,'02','A door you opened.','What did you do before it opened?'),(905,'03','Something you stopped tolerating.','What changed after you said no?')]:
-              txt(d,72,y,num,30,plum,bold=True)
-              txt(d,156,y-5,head,46,ink,True,maxw=852)
-              txt(d,156,y+66,sub,32,plum,maxw=852)
-              d.line((156,y+156,1008,y+156),fill=gold,width=2)
-          im.save(out/'02.jpg',quality=94,subsampling=0)
-          im,d=base('03',ink,ivory)
-          txt(d,72,177,'What did all three',77,ivory,True)
-          txt(d,72,272,'have in common?',77,ivory,True)
-          txt(d,72,420,'Circle the thing you did.',47,'#E1B778',True)
-          txt(d,72,499,'Repeat it for one 2027 goal.',44,ivory,True)
-          d.rectangle((72,660,1008,1008),outline=gold,width=3)
-          txt(d,108,697,'THE VISION BOARD WORKSHOP',28,'#E1B778',bold=True)
-          txt(d,108,765,'Tomorrow, Dec 18',60,ivory,True,maxw=864)
-          txt(d,108,845,'12–1 PM Central',63,ivory,True,maxw=864)
-          txt(d,108,937,'Live with Shania Khan inside Soft60.',31,ivory,maxw=864)
-          txt(d,72,1083,'For Soft60 members.',40,ivory,True)
-          txt(d,72,1152,'Explore Soft60 at the link in bio.',30,ivory)
-          im.save(out/'03.jpg',quality=94,subsampling=0)
-          for p in out.glob('*.jpg'):
-              with Image.open(p) as im:
-                  assert im.size==(1080,1350) and im.format=='JPEG'
-                  im.verify()
-              assert p.stat().st_size<8000000
+          im,d=base(wine,paper)
+          txt(d,58,260,'Write yourself',70,paper,True)
+          txt(d,58,345,'a check you',76,paper,True)
+          txt(d,58,433,'can’t open.',82,'#E7BD83',True)
+          try:
+              photo=Image.open(p/'envelope.jpg').convert('RGB')
+              im.paste(ImageOps.fit(photo,(604,410)),(58,580))
+          except Exception:
+              d.rounded_rectangle((90,617,630,948),radius=8,fill='#E0C9A6')
+              d.polygon([(90,617),(360,810),(630,617)],fill='#F5E7CC')
+              d.line((90,948,305,785),fill='#BCA27D',width=3)
+              d.line((630,948,415,785),fill='#BCA27D',width=3)
+              d.ellipse((319,766,401,848),fill=wine)
+              d.ellipse((330,777,390,837),outline=gold,width=2)
+              txt(d,348,793,'S',29,paper,True,maxw=50)
+          im.save(p/'1.png')
+          im,d=base(paper,ink)
+          txt(d,58,254,'Name the thing',70,wine,True)
+          txt(d,58,338,'you never say',72,wine,True)
+          txt(d,58,422,'out loud.',82,wine,True)
+          d.rectangle((58,596,662,870),outline=gold,width=2,fill='#FFF8EA')
+          txt(d,84,622,'PAY TO THE ORDER OF',19,ink,bold=True)
+          txt(d,84,676,'Your name',43,wine,True)
+          d.line((84,744,636,744),fill=gold,width=2)
+          txt(d,84,778,'Your wish, in your own words.',24,ink)
+          txt(d,58,938,'Seal it for 60 days.',43,wine,True)
+          im.save(p/'2.png')
+          im,d=base(ink,paper)
+          txt(d,58,259,'Now imagine',72,paper,True)
+          txt(d,58,343,'the ordinary day',63,paper,True)
+          txt(d,58,427,'after it clears.',76,'#E7BD83',True)
+          txt(d,58,620,'What do you do first?',42,paper,True)
+          txt(d,58,699,'Turn your board into one',34,paper)
+          txt(d,58,752,'minute of that life.',34,paper)
+          d.line((58,869,662,869),fill=gold,width=2)
+          txt(d,58,914,'One wish. One scene. One move.',30,paper)
+          im.save(p/'3.png')
+          im,d=base(wine,paper)
+          txt(d,58,261,'The Vision',83,paper,True)
+          txt(d,58,359,'Board Workshop',70,paper,True)
+          txt(d,58,527,'Tomorrow',57,'#E7BD83',True)
+          txt(d,58,612,'Friday, Dec 18',48,paper,True)
+          txt(d,58,685,'12–1 PM Central',47,paper,True)
+          txt(d,58,821,'Live with Shania Khan',31,paper)
+          txt(d,58,875,'Exclusively inside Soft60.',31,paper)
+          txt(d,58,971,'Explore at the link in bio.',26,paper)
+          im.save(p/'4.png')
           PY
+          for n in 1 2 3 4; do
+            ffmpeg -hide_banner -loglevel error -y -loop 1 -i /tmp/soft60-check/$n.png -t 3.5 -vf "scale=720:1280,format=yuv420p" -r 30 -c:v libx264 -pix_fmt yuv420p /tmp/soft60-check/$n.mp4
+            echo "file '/tmp/soft60-check/$n.mp4'" >> /tmp/soft60-check/list.txt
+          done
+          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i /tmp/soft60-check/list.txt -c copy -movflags +faststart public-media/soft60-2026-12-17-sealed-check.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 public-media/soft60-2026-12-17-sealed-check.mp4
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-17-am-proof-file
-          git commit -m 'media: Dec 17 original proof file carousel'
+          git add public-media/soft60-2026-12-17-sealed-check.mp4
+          git commit -m 'media: Dec 17 sealed check original workshop Reel'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          for p in public-media/2026-12-17-am-proof-file/*.jpg; do
-            curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/check "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$p"
-            cmp /tmp/check "$p"
-            grep -i 'content-type: image/jpeg' /tmp/headers
-          done
-          echo VERIFIED_JPEG_CAROUSEL
+          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/check.mp4 "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/soft60-2026-12-17-sealed-check.mp4"
+          cmp /tmp/check.mp4 public-media/soft60-2026-12-17-sealed-check.mp4
+          grep -i 'content-type: video/mp4' /tmp/headers
+          echo VERIFIED_MP4
