@@ -1,4 +1,4 @@
-name: Soft60 Dec 16 evening workshop FAQ
+name: Soft60 Dec 17 morning proof file
 on:
   push:
     branches: [social-reel-media]
@@ -12,67 +12,69 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render and verify workshop editorial carousel
+      - name: Render original proof file carousel
         shell: bash
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          curl -fLsS --retry 3 'https://v3b.fal.media/files/b/0ab2fc67/GbFU-tGwbVYPBFl8Gx20F_Shania%20Headshot.JPG' -o /tmp/shania.jpg
-          mkdir -p public-media/2026-12-16-evening-workshop
           python3 - <<'PY'
-          from PIL import Image, ImageDraw, ImageFont, ImageOps
+          from PIL import Image, ImageDraw, ImageFont
           from pathlib import Path
-          out=Path('public-media/2026-12-16-evening-workshop')
+          out=Path('public-media/2026-12-17-am-proof-file')
+          out.mkdir(parents=True,exist_ok=True)
           R='/usr/share/fonts/truetype/dejavu/'
-          cream='#F7F0DF'; ink='#241F1B'; wine='#682F39'; gold='#D8BC85'
+          ivory='#F4E8D0'; ink='#201D19'; plum='#462735'; gold='#B48C54'; light='#FFF8E8'
           def font(n,serif=False,bold=False):
               return ImageFont.truetype(R+('DejaVuSerif' if serif else 'DejaVuSans')+('-Bold' if bold else '')+'.ttf',n)
-          def txt(d,x,y,s,n,c,serif=False,bold=False,maxw=900):
-              f=font(n,serif,bold)
-              assert d.textlength(s,font=f)<=maxw,(s,n,d.textlength(s,font=f))
-              d.text((x,y),s,font=f,fill=c,anchor='lt')
-          def base(num,bg=cream,fg=ink):
+          def txt(d,x,y,s,n,c,serif=False,bold=False,maxw=940):
+              while d.textlength(s,font=font(n,serif,bold))>maxw: n-=1
+              d.text((x,y),s,font=font(n,serif,bold),fill=c,anchor='lt')
+          def base(num,bg,fg):
               im=Image.new('RGB',(1080,1350),bg); d=ImageDraw.Draw(im)
-              txt(d,76,64,'SOFT60     /     THE WORKSHOP EDIT',24,fg,bold=True)
-              d.line((76,112,1004,112),fill=fg,width=2)
-              d.line((76,1227,1004,1227),fill=fg,width=2)
-              txt(d,76,1256,'FRIDAY 18 DEC  /  NOON CENTRAL',25,fg,bold=True)
-              txt(d,945,1256,num,25,fg,maxw=60)
+              txt(d,72,60,'SOFT60   /   THE PROOF FILE',24,fg,bold=True)
+              txt(d,970,60,num,24,fg,maxw=50)
+              d.line((72,108,1008,108),fill=fg,width=2)
+              d.line((72,1238,1008,1238),fill=fg,width=2)
+              txt(d,72,1267,'LIVE TOMORROW  /  DEC 18  /  NOON CT',25,fg,bold=True)
               return im,d
-          im,d=base('01')
-          p=ImageOps.fit(Image.open('/tmp/shania.jpg').convert('RGB'),(420,815),centering=(.5,.37))
-          im.paste(p,(584,190))
-          txt(d,76,220,'Bring a',79,wine,True,maxw=500)
-          txt(d,76,317,'photo.',79,wine,True,maxw=500)
-          txt(d,76,459,'Not a',79,ink,True,maxw=500)
-          txt(d,76,556,'perfect',79,ink,True,maxw=500)
-          txt(d,76,653,'life.',79,ink,True,maxw=500)
-          txt(d,76,835,'A live workshop',33,ink,maxw=500)
-          txt(d,76,884,'with Shania Khan.',33,ink,maxw=500)
-          txt(d,76,1076,'THE VISION BOARD WORKSHOP',34,wine,bold=True)
-          txt(d,76,1131,'What to bring. What we will do. Swipe →',29,ink)
-          im.save(out/'01.jpg',quality=93,subsampling=0)
-          im,d=base('02',wine,cream)
-          txt(d,76,190,'The assignment',74,cream,True)
-          txt(d,76,280,'before Friday:',74,cream,True)
-          for y,num,head,sub in [(465,'01','Choose one image.','A photo or screenshot you genuinely want.'),(704,'02','Name the real desire.','What would it change about your actual life?'),(943,'03','Find one possible move.','Something small enough to do this week.')]:
-              txt(d,76,y,num,30,gold,bold=True)
-              txt(d,156,y-8,head,45,cream,True,maxw=848)
-              txt(d,156,y+62,sub,29,cream,maxw=848)
-              d.line((156,y+126,1004,y+126),fill=gold,width=1)
-          im.save(out/'02.jpg',quality=93,subsampling=0)
-          im,d=base('03')
-          txt(d,76,194,'Where do I go?',76,wine,True)
-          txt(d,76,335,'INSIDE SOFT60',30,wine,bold=True)
-          txt(d,76,403,'The live workshop is',60,ink,True)
-          txt(d,76,480,'for Soft60 members.',60,ink,True)
-          d.rectangle((76,638,1004,920),fill=wine)
-          txt(d,118,682,'Friday, December 18',56,cream,True,maxw=840)
-          txt(d,118,758,'12–1 PM CT',62,cream,True,maxw=840)
-          txt(d,118,845,'Live with Shania Khan',29,cream,maxw=840)
-          txt(d,76,1024,'Explore Soft60 at the link in bio.',38,ink)
-          txt(d,76,1100,'Save this so you remember.',32,wine)
-          im.save(out/'03.jpg',quality=93,subsampling=0)
+          im,d=base('01',plum,ivory)
+          txt(d,72,185,'Before you ask',91,ivory,True)
+          txt(d,72,297,'for more,',102,ivory,True)
+          txt(d,72,441,'look at what',92,'#E1B778',True)
+          txt(d,72,550,'you already did.',92,'#E1B778',True)
+          for i,(x,y,rot) in enumerate([(107,758,-8),(390,742,4),(674,759,-4)]):
+              card=Image.new('RGBA',(284,348),(0,0,0,0)); q=ImageDraw.Draw(card)
+              q.rectangle((7,7,277,340),fill=ivory)
+              txt(q,23,30,'EVIDENCE',20,ink,bold=True,maxw=235)
+              txt(q,23,72,str(i+1).zfill(2),76,plum,True,maxw=235)
+              q.line((23,181,260,181),fill=gold,width=2)
+              for ly in (226,261,296): q.line((23,ly,260,ly),fill='#B4A289',width=2)
+              card=card.rotate(rot,expand=True,resample=Image.Resampling.BICUBIC)
+              im.paste(card,(x,y),card)
+          txt(d,72,1157,'A 3-minute exercise before you build your board.',31,ivory,maxw=936)
+          im.save(out/'01.jpg',quality=94,subsampling=0)
+          im,d=base('02',ivory,ink)
+          txt(d,72,172,'Find three things',76,plum,True)
+          txt(d,72,264,'you made happen.',76,plum,True)
+          for y,num,head,sub in [(425,'01','A decision you finally made.','Even if no one applauded.'),(665,'02','A door you opened.','What did you do before it opened?'),(905,'03','Something you stopped tolerating.','What changed after you said no?')]:
+              txt(d,72,y,num,30,plum,bold=True)
+              txt(d,156,y-5,head,46,ink,True,maxw=852)
+              txt(d,156,y+66,sub,32,plum,maxw=852)
+              d.line((156,y+156,1008,y+156),fill=gold,width=2)
+          im.save(out/'02.jpg',quality=94,subsampling=0)
+          im,d=base('03',ink,ivory)
+          txt(d,72,177,'What did all three',77,ivory,True)
+          txt(d,72,272,'have in common?',77,ivory,True)
+          txt(d,72,420,'Circle the thing you did.',47,'#E1B778',True)
+          txt(d,72,499,'Repeat it for one 2027 goal.',44,ivory,True)
+          d.rectangle((72,660,1008,1008),outline=gold,width=3)
+          txt(d,108,697,'THE VISION BOARD WORKSHOP',28,'#E1B778',bold=True)
+          txt(d,108,765,'Tomorrow, Dec 18',60,ivory,True,maxw=864)
+          txt(d,108,845,'12–1 PM Central',63,ivory,True,maxw=864)
+          txt(d,108,937,'Live with Shania Khan inside Soft60.',31,ivory,maxw=864)
+          txt(d,72,1083,'For Soft60 members.',40,ivory,True)
+          txt(d,72,1152,'Explore Soft60 at the link in bio.',30,ivory)
+          im.save(out/'03.jpg',quality=94,subsampling=0)
           for p in out.glob('*.jpg'):
               with Image.open(p) as im:
                   assert im.size==(1080,1350) and im.format=='JPEG'
@@ -81,12 +83,12 @@ jobs:
           PY
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-16-evening-workshop
-          git commit -m 'media: Dec 16 workshop FAQ carousel'
+          git add public-media/2026-12-17-am-proof-file
+          git commit -m 'media: Dec 17 original proof file carousel'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          for p in public-media/2026-12-16-evening-workshop/*.jpg; do
+          for p in public-media/2026-12-17-am-proof-file/*.jpg; do
             curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/check "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/$p"
             cmp /tmp/check "$p"
             grep -i 'content-type: image/jpeg' /tmp/headers
