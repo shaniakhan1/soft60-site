@@ -1,4 +1,4 @@
-name: Soft60 Dec 18 morning final workshop reminder
+name: Soft60 Dec 18 afternoon January money edit
 on:
   push:
     branches: [social-reel-media]
@@ -12,19 +12,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render and verify final morning invitation
+      - name: Render and verify January money edit
         shell: bash
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          mkdir -p public-media/2026-12-18-morning
+          mkdir -p public-media/2026-12-18-afternoon-money-edit
           python3 - <<'PY'
           from PIL import Image, ImageDraw, ImageFont
           from pathlib import Path
-          from math import sin, cos, pi
-          p=Path('public-media/2026-12-18-morning')
+          p=Path('public-media/2026-12-18-afternoon-money-edit')
           R='/usr/share/fonts/truetype/dejavu/'
-          ivory='#F8F1E5'; dark='#202C26'; gold='#C5A06A'; red='#952B31'
+          navy='#202B40'; cream='#F4EBDD'; coral='#EE806B'; ink='#293044'; pale='#BAC6D4'
           def font(n,serif=False,bold=False):
               return ImageFont.truetype(R+('DejaVuSerif' if serif else 'DejaVuSans')+('-Bold' if bold else '')+'.ttf',n)
           def txt(d,x,y,s,n,c,serif=False,bold=False,maxw=936):
@@ -32,48 +31,48 @@ jobs:
               d.text((x,y),s,font=font(n,serif,bold),fill=c,anchor='lt')
           def base(bg,fg,page):
               im=Image.new('RGB',(1080,1350),bg); d=ImageDraw.Draw(im)
-              txt(d,72,62,'SOFT60   /   LIVE WITH SHANIA KHAN',28,fg,bold=True)
-              d.line((72,115,1008,115),fill=fg,width=2)
-              txt(d,72,1260,'18 DEC 2026   /   NOON–1 PM CT',26,fg,bold=True)
-              txt(d,960,1260,page,26,fg,bold=True)
+              txt(d,72,65,'SOFT60   /   THE JANUARY EDIT',28,fg,bold=True)
+              d.line((72,118,1008,118),fill=fg,width=2)
+              txt(d,72,1260,'RICH GRANDMA ENERGY  /  MONEY PRACTICE',24,fg,bold=True)
+              txt(d,965,1260,page,24,fg,bold=True)
               return im,d
-          im,d=base(dark,ivory,'01')
-          txt(d,72,165,'Put your future',88,ivory,True)
-          txt(d,72,270,'on the calendar.',88,ivory,True)
-          cx,cy,r=540,730,285
-          d.ellipse((cx-r,cy-r,cx+r,cy+r),fill=ivory,outline=gold,width=9)
-          d.ellipse((cx-r+18,cy-r+18,cx+r-18,cy+r-18),outline=dark,width=2)
-          for i in range(60):
-              a=i*pi/30-pi/2
-              r1=r-43 if i%5==0 else r-30
-              r2=r-23
-              d.line((cx+r1*cos(a),cy+r1*sin(a),cx+r2*cos(a),cy+r2*sin(a)),fill=dark,width=5 if i%5==0 else 2)
-          for num,x,y in [('12',540,526),('3',735,704),('6',540,895),('9',345,704)]:
-              d.text((x,y),num,font=font(52,True),fill=dark,anchor='mm')
-          d.line((cx,cy,cx,cy-151),fill=dark,width=18)
-          d.line((cx-8,cy,cx-8,cy-198),fill=red,width=7)
-          d.ellipse((cx-13,cy-13,cx+13,cy+13),fill=red)
-          txt(d,72,1080,'Today at noon.',77,gold,True)
-          txt(d,72,1180,'THE LIVE VISION BOARD WORKSHOP',30,ivory,bold=True)
+          im,d=base(navy,cream,'01')
+          txt(d,72,172,'Budget for the',88,cream,True)
+          txt(d,72,278,'woman who',88,cream,True)
+          txt(d,72,384,'gets tired.',105,coral,True)
+          # Illustrated paper receipt with torn lower edge.
+          d.rectangle((222,579,872,1090),fill='#111B2A')
+          d.rectangle((203,560,853,1073),fill=cream)
+          for x in range(203,853,26):
+              d.polygon([(x,1072),(x+13,1090),(min(x+26,853),1072)],fill=cream)
+          txt(d,244,602,'THE REAL-LIFE RECEIPT',28,ink,bold=True,maxw=575)
+          d.line((245,656,810,656),fill=ink,width=3)
+          for y,label in [(704,'Grocery delivery'),(789,'A ride home'),(874,'A night off cooking')]:
+              txt(d,245,y,label,35,ink,True,maxw=550)
+              d.line((245,y+57,810,y+57),fill=pale,width=2)
+          txt(d,245,973,'TIME IS A COST, TOO.',32,ink,bold=True,maxw=565)
           im.save(p/'01.jpg',quality=94,subsampling=0)
-          im,d=base(ivory,dark,'02')
-          txt(d,72,168,'Before noon,',88,dark,True)
-          txt(d,72,268,'ask yourself:',88,dark,True)
-          for y,n,head,sub in [(455,'01','What keeps getting postponed?','Pick one thing you actually want.'),(705,'02','What is the smallest next move?','Name something you could do in 15 minutes.'),(955,'03','When will you do it?','Choose a real day and time.')]:
-              txt(d,72,y,n,30,red,bold=True)
-              txt(d,145,y-5,head,55,dark,True,maxw=860)
-              txt(d,145,y+81,sub,34,dark,maxw=860)
-              d.line((72,y+155,1008,y+155),fill=gold,width=2)
+          im,d=base(cream,navy,'02')
+          txt(d,72,170,'The money edit.',94,navy,True)
+          for y,num,head,body1,body2 in [
+              (370,'01','Open last week’s spending.','Find one purchase that made','your day easier.'),
+              (640,'02','Ask what it bought you.','Time? Rest? Or another thing','you didn’t actually need?'),
+              (910,'03','Make a deliberate choice.','Keep it in January’s budget','if it fits. Or let it go.')]:
+              txt(d,72,y,num,36,ink,bold=True)
+              txt(d,155,y-4,head,53,navy,True,maxw=850)
+              txt(d,155,y+83,body1,39,ink,maxw=850)
+              txt(d,155,y+138,body2,39,ink,maxw=850)
+              d.line((72,y+215,1008,y+215),fill=coral,width=3)
           im.save(p/'02.jpg',quality=94,subsampling=0)
-          im,d=base(red,ivory,'03')
-          txt(d,72,190,'Today.',145,ivory,True)
-          txt(d,72,395,'The Vision Board',80,ivory,True)
-          txt(d,72,493,'Workshop',105,ivory,True)
-          d.line((72,660,1008,660),fill=gold,width=3)
-          txt(d,72,722,'Noon–1 PM Central',71,ivory,True)
-          txt(d,72,835,'Live with Shania Khan.',46,ivory)
-          txt(d,72,950,'Exclusively inside Soft60.',47,ivory,bold=True)
-          txt(d,72,1060,'Explore Soft60 at the link in bio.',38,ivory)
+          im,d=base(coral,navy,'03')
+          txt(d,72,220,'You are allowed',80,navy,True)
+          txt(d,72,325,'to budget for',80,navy,True)
+          txt(d,72,430,'your actual life.',85,navy,True)
+          d.line((72,620,1008,620),fill=navy,width=3)
+          txt(d,72,700,'One intentional money move.',44,navy,bold=True)
+          txt(d,72,788,'Not a whole new personality.',43,navy)
+          txt(d,72,1015,'January 1, we’re going soft.',58,navy,True)
+          txt(d,72,1115,'Explore Soft60 at the link in bio.',37,navy)
           im.save(p/'03.jpg',quality=94,subsampling=0)
           for f in p.glob('*.jpg'):
               with Image.open(f) as i:
@@ -82,14 +81,14 @@ jobs:
           PY
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-18-morning
-          git commit -m 'media: Dec 18 final morning workshop reminder'
+          git add public-media/2026-12-18-afternoon-money-edit
+          git commit -m 'media: Dec 18 afternoon January money edit'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
           for n in 01 02 03; do
-            curl -fLsS --retry 3 --retry-all-errors --max-time 40 -D /tmp/headers -o /tmp/soft60-$n.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-18-morning/$n.jpg"
-            cmp /tmp/soft60-$n.jpg public-media/2026-12-18-morning/$n.jpg
+            curl -fLsS --retry 3 --retry-all-errors --max-time 40 -D /tmp/headers -o /tmp/soft60-$n.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-18-afternoon-money-edit/$n.jpg"
+            cmp /tmp/soft60-$n.jpg public-media/2026-12-18-afternoon-money-edit/$n.jpg
             grep -i 'content-type: image/jpeg' /tmp/headers
           done
           echo VERIFIED_ALL_JPEGS
