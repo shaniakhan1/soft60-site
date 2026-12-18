@@ -1,4 +1,4 @@
-name: Soft60 Dec 17 final evening workshop carousel
+name: Soft60 Dec 18 morning final workshop reminder
 on:
   push:
     branches: [social-reel-media]
@@ -12,64 +12,68 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render and verify editorial carousel
+      - name: Render and verify final morning invitation
         shell: bash
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          mkdir -p /tmp/soft60-evening public-media/2026-12-17-evening
-          curl -fLsS --max-time 30 'https://v3b.fal.media/files/b/0ab2fc67/GbFU-tGwbVYPBFl8Gx20F_Shania%20Headshot.JPG' -o /tmp/soft60-evening/founder.jpg || true
+          mkdir -p public-media/2026-12-18-morning
           python3 - <<'PY'
-          from PIL import Image, ImageDraw, ImageFont, ImageOps
+          from PIL import Image, ImageDraw, ImageFont
           from pathlib import Path
-          p=Path('public-media/2026-12-17-evening')
+          from math import sin, cos, pi
+          p=Path('public-media/2026-12-18-morning')
           R='/usr/share/fonts/truetype/dejavu/'
-          cream='#F2E7D5'; ink='#25221F'; red='#701F32'; gold='#C9A368'
+          ivory='#F8F1E5'; dark='#202C26'; gold='#C5A06A'; red='#952B31'
           def font(n,serif=False,bold=False):
               return ImageFont.truetype(R+('DejaVuSerif' if serif else 'DejaVuSans')+('-Bold' if bold else '')+'.ttf',n)
-          def txt(d,x,y,s,n,c,serif=False,bold=False,maxw=940):
+          def txt(d,x,y,s,n,c,serif=False,bold=False,maxw=936):
               while d.textlength(s,font=font(n,serif,bold))>maxw: n-=1
               d.text((x,y),s,font=font(n,serif,bold),fill=c,anchor='lt')
-          def base(bg,fg,n):
+          def base(bg,fg,page):
               im=Image.new('RGB',(1080,1350),bg); d=ImageDraw.Draw(im)
-              txt(d,72,62,'SOFT60  /  LIVE WITH SHANIA KHAN',27,fg,bold=True)
+              txt(d,72,62,'SOFT60   /   LIVE WITH SHANIA KHAN',28,fg,bold=True)
               d.line((72,115,1008,115),fill=fg,width=2)
-              txt(d,72,1264,'FRI 18 DEC   /   NOON–1 PM CT',25,fg,bold=True)
-              txt(d,950,1264,n,25,fg,bold=True)
+              txt(d,72,1260,'18 DEC 2026   /   NOON–1 PM CT',26,fg,bold=True)
+              txt(d,960,1260,page,26,fg,bold=True)
               return im,d
-          im,d=base(red,cream,'01')
-          txt(d,72,170,'Before you give',82,cream,True)
-          txt(d,72,275,'2027 another',82,cream,True)
-          txt(d,72,380,'to-do list…',98,'#F4C98D',True)
-          try:
-              photo=ImageOps.exif_transpose(Image.open('/tmp/soft60-evening/founder.jpg')).convert('RGB')
-              im.paste(ImageOps.fit(photo,(936,520),centering=(0.5,0.35)),(72,536))
-              print('FOUNDER_PHOTO_USED')
-          except Exception:
-              d.rectangle((72,536,1008,1056),outline=gold,width=2)
-              txt(d,110,650,'THE 60 BOARD',79,cream,True)
-              txt(d,110,790,'A live vision board workshop',42,cream)
-              print('TYPE_ONLY_FALLBACK')
-          txt(d,72,1097,'Give it one hour tomorrow.',57,cream,True)
+          im,d=base(dark,ivory,'01')
+          txt(d,72,165,'Put your future',88,ivory,True)
+          txt(d,72,270,'on the calendar.',88,ivory,True)
+          cx,cy,r=540,730,285
+          d.ellipse((cx-r,cy-r,cx+r,cy+r),fill=ivory,outline=gold,width=9)
+          d.ellipse((cx-r+18,cy-r+18,cx+r-18,cy+r-18),outline=dark,width=2)
+          for i in range(60):
+              a=i*pi/30-pi/2
+              r1=r-43 if i%5==0 else r-30
+              r2=r-23
+              d.line((cx+r1*cos(a),cy+r1*sin(a),cx+r2*cos(a),cy+r2*sin(a)),fill=dark,width=5 if i%5==0 else 2)
+          for num,x,y in [('12',540,526),('3',735,704),('6',540,895),('9',345,704)]:
+              d.text((x,y),num,font=font(52,True),fill=dark,anchor='mm')
+          d.line((cx,cy,cx,cy-151),fill=dark,width=18)
+          d.line((cx-8,cy,cx-8,cy-198),fill=red,width=7)
+          d.ellipse((cx-13,cy-13,cx+13,cy+13),fill=red)
+          txt(d,72,1080,'Today at noon.',77,gold,True)
+          txt(d,72,1180,'THE LIVE VISION BOARD WORKSHOP',30,ivory,bold=True)
           im.save(p/'01.jpg',quality=94,subsampling=0)
-          im,d=base(cream,ink,'02')
-          txt(d,72,175,'What are we doing?',78,red,True)
-          for y,num,head,sub in [(350,'01','Name what you want.','Even the thing you rarely say aloud.'),(620,'02','Picture an ordinary day.','Not the announcement. The life after it.'),(890,'03','Choose the next move.','Give the photograph a real decision.')]:
-              txt(d,72,y,num,33,red,bold=True)
-              txt(d,150,y-6,head,58,ink,True,maxw=858)
-              txt(d,150,y+86,sub,35,ink,maxw=858)
-              d.line((72,y+170,1008,y+170),fill=gold,width=2)
+          im,d=base(ivory,dark,'02')
+          txt(d,72,168,'Before noon,',88,dark,True)
+          txt(d,72,268,'ask yourself:',88,dark,True)
+          for y,n,head,sub in [(455,'01','What keeps getting postponed?','Pick one thing you actually want.'),(705,'02','What is the smallest next move?','Name something you could do in 15 minutes.'),(955,'03','When will you do it?','Choose a real day and time.')]:
+              txt(d,72,y,n,30,red,bold=True)
+              txt(d,145,y-5,head,55,dark,True,maxw=860)
+              txt(d,145,y+81,sub,34,dark,maxw=860)
+              d.line((72,y+155,1008,y+155),fill=gold,width=2)
           im.save(p/'02.jpg',quality=94,subsampling=0)
-          im,d=base(ink,cream,'03')
-          txt(d,72,210,'Tomorrow.',118,cream,True)
-          txt(d,72,388,'The Vision Board',78,cream,True)
-          txt(d,72,482,'Workshop',95,gold,True)
-          d.line((72,630,1008,630),fill=gold,width=2)
-          txt(d,72,690,'Friday, December 18',58,cream,True)
-          txt(d,72,780,'12–1 PM Central',58,cream,True)
-          txt(d,72,914,'Bring one photograph or screenshot.',37,cream)
-          txt(d,72,980,'Exclusively inside Soft60.',44,cream,bold=True)
-          txt(d,72,1090,'Explore Soft60 at the link in bio.',34,cream)
+          im,d=base(red,ivory,'03')
+          txt(d,72,190,'Today.',145,ivory,True)
+          txt(d,72,395,'The Vision Board',80,ivory,True)
+          txt(d,72,493,'Workshop',105,ivory,True)
+          d.line((72,660,1008,660),fill=gold,width=3)
+          txt(d,72,722,'Noon–1 PM Central',71,ivory,True)
+          txt(d,72,835,'Live with Shania Khan.',46,ivory)
+          txt(d,72,950,'Exclusively inside Soft60.',47,ivory,bold=True)
+          txt(d,72,1060,'Explore Soft60 at the link in bio.',38,ivory)
           im.save(p/'03.jpg',quality=94,subsampling=0)
           for f in p.glob('*.jpg'):
               with Image.open(f) as i:
@@ -78,14 +82,14 @@ jobs:
           PY
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-17-evening
-          git commit -m 'media: Dec 17 evening workshop invitation'
+          git add public-media/2026-12-18-morning
+          git commit -m 'media: Dec 18 final morning workshop reminder'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
           for n in 01 02 03; do
-            curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/soft60-evening/$n.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-17-evening/$n.jpg"
-            cmp /tmp/soft60-evening/$n.jpg public-media/2026-12-17-evening/$n.jpg
+            curl -fLsS --retry 3 --retry-all-errors --max-time 40 -D /tmp/headers -o /tmp/soft60-$n.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-18-morning/$n.jpg"
+            cmp /tmp/soft60-$n.jpg public-media/2026-12-18-morning/$n.jpg
             grep -i 'content-type: image/jpeg' /tmp/headers
           done
           echo VERIFIED_ALL_JPEGS
