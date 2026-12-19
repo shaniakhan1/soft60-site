@@ -1,4 +1,4 @@
-name: Soft60 Dec 18 afternoon January money edit
+name: Soft60 Dec 19 morning practice
 on:
   push:
     branches: [social-reel-media]
@@ -12,83 +12,85 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render and verify January money edit
+      - name: Render editorial practice and verify hosted media
         shell: bash
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          mkdir -p public-media/2026-12-18-afternoon-money-edit
+          mkdir -p public-media/2026-12-19-morning
           python3 - <<'PY'
           from PIL import Image, ImageDraw, ImageFont
           from pathlib import Path
-          p=Path('public-media/2026-12-18-afternoon-money-edit')
+          p=Path('public-media/2026-12-19-morning')
           R='/usr/share/fonts/truetype/dejavu/'
-          navy='#202B40'; cream='#F4EBDD'; coral='#EE806B'; ink='#293044'; pale='#BAC6D4'
-          def font(n,serif=False,bold=False):
+          ink='#26352F'; paper='#F2E9D7'; red='#9A3E36'; brass='#C3A56E'; green='#485C4C'
+          def f(n, serif=False, bold=False):
               return ImageFont.truetype(R+('DejaVuSerif' if serif else 'DejaVuSans')+('-Bold' if bold else '')+'.ttf',n)
-          def txt(d,x,y,s,n,c,serif=False,bold=False,maxw=936):
-              while d.textlength(s,font=font(n,serif,bold))>maxw: n-=1
-              d.text((x,y),s,font=font(n,serif,bold),fill=c,anchor='lt')
+          def t(d,x,y,s,n,c,serif=False,bold=False,w=936):
+              while d.textlength(s,font=f(n,serif,bold))>w: n-=1
+              d.text((x,y),s,font=f(n,serif,bold),fill=c,anchor='lt')
           def base(bg,fg,page):
               im=Image.new('RGB',(1080,1350),bg); d=ImageDraw.Draw(im)
-              txt(d,72,65,'SOFT60   /   THE JANUARY EDIT',28,fg,bold=True)
+              t(d,72,62,'SOFT60   /   SATURDAY MORNING',26,fg,bold=True)
               d.line((72,118,1008,118),fill=fg,width=2)
-              txt(d,72,1260,'RICH GRANDMA ENERGY  /  MONEY PRACTICE',24,fg,bold=True)
-              txt(d,965,1260,page,24,fg,bold=True)
+              d.line((72,1210,1008,1210),fill=fg,width=2)
+              t(d,72,1250,'THE SOFT START  /  DECEMBER EDIT',24,fg,bold=True)
+              t(d,960,1250,page,24,fg,bold=True)
               return im,d
-          im,d=base(navy,cream,'01')
-          txt(d,72,172,'Budget for the',88,cream,True)
-          txt(d,72,278,'woman who',88,cream,True)
-          txt(d,72,384,'gets tired.',105,coral,True)
-          # Illustrated paper receipt with torn lower edge.
-          d.rectangle((222,579,872,1090),fill='#111B2A')
-          d.rectangle((203,560,853,1073),fill=cream)
-          for x in range(203,853,26):
-              d.polygon([(x,1072),(x+13,1090),(min(x+26,853),1072)],fill=cream)
-          txt(d,244,602,'THE REAL-LIFE RECEIPT',28,ink,bold=True,maxw=575)
-          d.line((245,656,810,656),fill=ink,width=3)
-          for y,label in [(704,'Grocery delivery'),(789,'A ride home'),(874,'A night off cooking')]:
-              txt(d,245,y,label,35,ink,True,maxw=550)
-              d.line((245,y+57,810,y+57),fill=pale,width=2)
-          txt(d,245,973,'TIME IS A COST, TOO.',32,ink,bold=True,maxw=565)
+          im,d=base(ink,paper,'01')
+          t(d,72,172,'You can be',94,paper,True)
+          t(d,72,285,'awake without',91,paper,True)
+          t(d,72,398,'being available.',94,brass,True)
+          # Original flat illustration: a face-down phone and morning cup on a table.
+          d.ellipse((182,620,900,1167),fill='#35483E')
+          d.rounded_rectangle((228,650,523,1070),radius=42,fill='#18241D')
+          d.rounded_rectangle((208,630,503,1050),radius=42,fill='#B5AA94',outline=paper,width=3)
+          d.rounded_rectangle((229,650,330,744),radius=18,fill='#797E72')
+          for x,y in [(255,676),(300,676),(255,721)]:
+              d.ellipse((x-13,y-13,x+13,y+13),fill=ink,outline=paper,width=2)
+          d.ellipse((572,692,850,970),fill=brass)
+          d.ellipse((588,708,834,954),fill=paper)
+          d.ellipse((618,738,804,924),fill=red)
+          d.ellipse((630,750,792,912),fill='#704235')
+          d.arc((779,773,884,893),-83,85,fill=paper,width=23)
+          t(d,72,1120,'A 30-second practice for before the world gets in.',32,paper)
           im.save(p/'01.jpg',quality=94,subsampling=0)
-          im,d=base(cream,navy,'02')
-          txt(d,72,170,'The money edit.',94,navy,True)
-          for y,num,head,body1,body2 in [
-              (370,'01','Open last week’s spending.','Find one purchase that made','your day easier.'),
-              (640,'02','Ask what it bought you.','Time? Rest? Or another thing','you didn’t actually need?'),
-              (910,'03','Make a deliberate choice.','Keep it in January’s budget','if it fits. Or let it go.')]:
-              txt(d,72,y,num,36,ink,bold=True)
-              txt(d,155,y-4,head,53,navy,True,maxw=850)
-              txt(d,155,y+83,body1,39,ink,maxw=850)
-              txt(d,155,y+138,body2,39,ink,maxw=850)
-              d.line((72,y+215,1008,y+215),fill=coral,width=3)
+          im,d=base(paper,ink,'02')
+          t(d,72,175,'Before you reply.',93,ink,True)
+          t(d,72,295,'Try this for 30 seconds.',42,red,bold=True)
+          for y,num,head,body in [
+              (420,'01','Put the phone down.','Let your hands rest for 10 seconds.'),
+              (680,'02','Unclench your jaw.','Let your shoulders drop as you breathe normally.'),
+              (940,'03','Ask one question.','What actually needs me right now?')]:
+              t(d,72,y,num,36,red,bold=True)
+              t(d,155,y-6,head,59,ink,True,w=850)
+              t(d,155,y+84,body,38,ink,w=850)
+              if y<900: d.line((72,y+187,1008,y+187),fill=brass,width=3)
           im.save(p/'02.jpg',quality=94,subsampling=0)
-          im,d=base(coral,navy,'03')
-          txt(d,72,220,'You are allowed',80,navy,True)
-          txt(d,72,325,'to budget for',80,navy,True)
-          txt(d,72,430,'your actual life.',85,navy,True)
-          d.line((72,620,1008,620),fill=navy,width=3)
-          txt(d,72,700,'One intentional money move.',44,navy,bold=True)
-          txt(d,72,788,'Not a whole new personality.',43,navy)
-          txt(d,72,1015,'January 1, we’re going soft.',58,navy,True)
-          txt(d,72,1115,'Explore Soft60 at the link in bio.',37,navy)
+          im,d=base(red,paper,'03')
+          t(d,72,230,'Not every',100,paper,True)
+          t(d,72,350,'notification',100,paper,True)
+          t(d,72,470,'gets your morning.',94,paper,True)
+          d.line((72,655,1008,655),fill=brass,width=3)
+          t(d,72,750,'Choose one thing that can wait.',48,paper,bold=True)
+          t(d,72,835,'Give yourself the first few minutes.',43,paper)
+          t(d,72,1060,'January 1, we’re going soft.',57,paper,True)
           im.save(p/'03.jpg',quality=94,subsampling=0)
-          for f in p.glob('*.jpg'):
-              with Image.open(f) as i:
+          for fpath in p.glob('*.jpg'):
+              with Image.open(fpath) as i:
                   assert i.format=='JPEG' and i.size==(1080,1350)
-              assert f.stat().st_size < 8000000
+              assert fpath.stat().st_size<8000000
           PY
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-18-afternoon-money-edit
-          git commit -m 'media: Dec 18 afternoon January money edit'
+          git add public-media/2026-12-19-morning
+          git commit -m 'media: Dec 19 morning soft start practice'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
           for n in 01 02 03; do
-            curl -fLsS --retry 3 --retry-all-errors --max-time 40 -D /tmp/headers -o /tmp/soft60-$n.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-18-afternoon-money-edit/$n.jpg"
-            cmp /tmp/soft60-$n.jpg public-media/2026-12-18-afternoon-money-edit/$n.jpg
+            curl -fLsS --retry 3 --retry-all-errors --max-time 40 -D /tmp/headers -o /tmp/soft60-$n.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-19-morning/$n.jpg"
+            cmp /tmp/soft60-$n.jpg public-media/2026-12-19-morning/$n.jpg
             grep -i 'content-type: image/jpeg' /tmp/headers
           done
           echo VERIFIED_ALL_JPEGS
