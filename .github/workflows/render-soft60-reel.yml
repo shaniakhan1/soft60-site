@@ -1,4 +1,4 @@
-name: Soft60 Dec 19 one thing afternoon
+name: Soft60 December 20 morning audio sample
 on:
   push:
     branches: [social-reel-media]
@@ -12,76 +12,69 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render genuine app screenshot carousel
+      - name: Render original editorial door animation with real app audio
         shell: bash
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          mkdir -p public-media/2026-12-19-one-thing
-          curl -fLsS --retry 3 --max-time 40 'https://v3b.fal.media/files/b/0ab2fc64/sO_fn-AuAOF872R-l28xs_IMG_5172%281%29.jpg' -o /tmp/todays-path.jpg
+          mkdir -p /tmp/soft60frames public-media/2026-12-20-sunday-room
+          curl -fLsS --retry 3 --max-time 45 'https://nuxkwgbguvpaoigrzqqa.supabase.co/storage/v1/object/public/audio/private-suite/volume-one/the-room-is-already-waiting-for-me-v1.mp3' -o /tmp/soft60-room.mp3
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 /tmp/soft60-room.mp3
           python3 - <<'PY'
-          from PIL import Image, ImageDraw, ImageFont, ImageOps
-          from pathlib import Path
-          p=Path('public-media/2026-12-19-one-thing')
-          R='/usr/share/fonts/truetype/dejavu/'
-          plum='#3C2434'; cream='#F5EBDC'; brass='#D4B886'; rose='#8D4855'; ink='#322831'
-          def f(n,serif=False,bold=False):
-              return ImageFont.truetype(R+('DejaVuSerif' if serif else 'DejaVuSans')+('-Bold' if bold else '')+'.ttf',n)
-          def t(d,x,y,s,n,c,serif=False,bold=False,w=936):
-              while d.textlength(s,font=f(n,serif,bold))>w: n-=1
-              d.text((x,y),s,font=f(n,serif,bold),fill=c,anchor='lt')
-          def base(bg,fg,page):
-              im=Image.new('RGB',(1080,1350),bg); d=ImageDraw.Draw(im)
-              t(d,64,58,'SOFT60   /   THE JANUARY EDIT',24,fg,bold=True)
-              d.line((64,106,1016,106),fill=fg,width=2)
-              d.line((64,1230,1016,1230),fill=fg,width=2)
-              t(d,64,1262,'JANUARY 1. WE’RE GOING SOFT.',24,fg,bold=True)
-              t(d,960,1262,page,24,fg,bold=True)
-              return im,d
-          src=ImageOps.exif_transpose(Image.open('/tmp/todays-path.jpg')).convert('RGB')
-          assert src.width>500 and src.height>1000
-          im,d=base(plum,cream,'01')
-          t(d,64,185,'One thing.',73,cream,True,w=454)
-          t(d,64,285,'Not a new',65,cream,True,w=454)
-          t(d,64,380,'personality.',66,brass,True,w=454)
-          d.line((64,518,469,518),fill=brass,width=3)
-          t(d,64,570,'You don’t have to',34,cream,w=420)
-          t(d,64,621,'earn a different life',34,cream,w=420)
-          t(d,64,672,'by exhausting',34,cream,w=420)
-          t(d,64,723,'yourself today.',34,cream,w=420)
-          t(d,64,1012,'TODAY’S PATH',28,brass,bold=True,w=420)
-          t(d,64,1058,'Inside the actual app.',25,cream,w=420)
-          scr=ImageOps.contain(src,(480,1000),Image.Resampling.LANCZOS)
-          x=1016-scr.width; y=150+(1000-scr.height)//2
-          d.rounded_rectangle((x-9,y-9,x+scr.width+9,y+scr.height+9),radius=12,fill=brass)
-          im.paste(scr,(x,y))
-          im.save(p/'01.jpg',quality=93,subsampling=0)
-          im,d=base(cream,ink,'02')
-          t(d,64,165,'Make it smaller.',89,plum,True)
-          t(d,64,280,'Pick one thing you can actually do today.',37,rose,bold=True)
-          for y,num,head,body in [
-              (412,'01','The book.','Write three sentences.'),
-              (670,'02','The girls’ trip.','Send one date to the group chat.'),
-              (928,'03','The quieter life.','Decline one unnecessary commitment.')]:
-              t(d,64,y,num,31,rose,bold=True)
-              t(d,152,y-6,head,63,plum,True,w=850)
-              t(d,152,y+87,body,36,ink,w=850)
-              if y<900: d.line((64,y+195,1016,y+195),fill='#C4AFA0',width=2)
-          im.save(p/'02.jpg',quality=93,subsampling=0)
-          for q in p.glob('*.jpg'):
-              with Image.open(q) as i: assert i.format=='JPEG' and i.size==(1080,1350)
-              assert q.stat().st_size<8000000
+          from PIL import Image, ImageDraw, ImageFont
+          import math
+          fontdir='/usr/share/fonts/truetype/dejavu/'
+          def font(n,serif=False):
+              return ImageFont.truetype(fontdir+('DejaVuSerif.ttf' if serif else 'DejaVuSans.ttf'),n)
+          def centered(d,y,s,n,c,serif=False):
+              while d.textlength(s,font=font(n,serif))>640: n-=1
+              d.text((360,y),s,font=font(n,serif),fill=c,anchor='mt')
+          for i in range(360):
+              t=i/20
+              im=Image.new('RGB',(720,1280),'#242D29'); d=ImageDraw.Draw(im)
+              cream='#F6E9D0'; gold='#D8B981'; green='#242D29'
+              centered(d,58,'SOFT60  /  SUNDAY IN THE PRIVATE SUITE',19,cream)
+              d.line((48,102,672,102),fill=gold,width=1)
+              if t<4:
+                  centered(d,152,'You don’t have to',51,cream,True)
+                  centered(d,216,'earn the room.',65,gold,True)
+              elif t<12:
+                  centered(d,152,'Let your shoulders',49,cream,True)
+                  centered(d,214,'drop. Breathe easily.',47,gold,True)
+              else:
+                  centered(d,148,'The Room Is Already',46,cream,True)
+                  centered(d,210,'Waiting for Me',58,gold,True)
+              # architectural, symbolic illustration, not an app screen
+              d.rectangle((178,390,542,965),fill='#A88C63')
+              d.rectangle((190,402,530,965),fill='#E3C99E')
+              d.rectangle((210,420,510,965),fill='#EBDDC2')
+              for y in range(430,965):
+                  v=(y-430)/535
+                  c=(int(238-27*v),int(219-34*v),int(180-42*v))
+                  d.line((210,y,510,y),fill=c)
+              d.polygon([(210,965),(510,965),(663,1061),(57,1061)],fill='#6A6953')
+              p=min(1,max(0,(t-.5)/9)); p=p*p*(3-2*p)
+              right=int(510-250*p); top=int(420+40*p); bottom=int(965+35*p)
+              d.polygon([(210,420),(right,top),(right,bottom),(210,965)],fill='#394A40',outline='#BDA16E',width=3)
+              if right>245:
+                  d.line((222,450,right-10,top+30),fill='#71816F',width=2)
+                  d.ellipse((right-23,(top+bottom)//2,right-12,(top+bottom)//2+11),fill=gold)
+              d.line((48,1110,672,1110),fill=gold,width=1)
+              centered(d,1132,'A short excerpt from Room 3',26,cream)
+              centered(d,1180,'JANUARY 1  /  WE’RE GOING SOFT',22,gold)
+              im.save(f'/tmp/soft60frames/{i:04d}.jpg',quality=91)
           PY
+          ffmpeg -hide_banner -loglevel error -y -framerate 20 -i /tmp/soft60frames/%04d.jpg -i /tmp/soft60-room.mp3 -t 18 -c:v libx264 -preset fast -crf 21 -pix_fmt yuv420p -c:a aac -b:a 128k -af "afade=t=in:st=0:d=0.15,afade=t=out:st=17:d=1" -movflags +faststart public-media/2026-12-20-sunday-room/room-3-sunday.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,duration -of json public-media/2026-12-20-sunday-room/room-3-sunday.mp4
+          ffmpeg -hide_banner -i public-media/2026-12-20-sunday-room/room-3-sunday.mp4 -af volumedetect -vn -f null - 2>&1 | tail -8
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-19-one-thing
-          git commit -m 'media: one thing afternoon real app carousel'
+          git add public-media/2026-12-20-sunday-room
+          git commit -m 'media: original Sunday Room 3 audio excerpt'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          for n in 01 02; do
-            curl -fLsS --retry 3 --retry-all-errors --max-time 40 -D /tmp/headers -o /tmp/one-thing-$n.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-19-one-thing/$n.jpg"
-            cmp /tmp/one-thing-$n.jpg public-media/2026-12-19-one-thing/$n.jpg
-            grep -i 'content-type: image/jpeg' /tmp/headers
-          done
-          echo VERIFIED_ALL_JPEGS
+          curl -fLsS --retry 3 --retry-all-errors --max-time 50 -D /tmp/headers -o /tmp/verified.mp4 "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-20-sunday-room/room-3-sunday.mp4"
+          cmp /tmp/verified.mp4 public-media/2026-12-20-sunday-room/room-3-sunday.mp4
+          grep -i 'content-type: video/mp4' /tmp/headers
+          echo VERIFIED_MP4
