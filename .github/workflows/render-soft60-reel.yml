@@ -1,4 +1,4 @@
-name: Soft60 December 21 morning attunement
+name: Soft60 December 21 cost of chaos
 on:
   push:
     branches: [social-reel-media]
@@ -12,67 +12,80 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render two editorial slides with actual morning check-in
+      - name: Render original editorial receipt
         shell: bash
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          mkdir -p public-media/2026-12-21-morning-attunement
-          curl -fLsS --retry 2 'https://v3b.fal.media/files/b/0ab2fc66/jvl4LDLwUxu2SrrXkJ0eF_IMG_5182.jpg' -o /tmp/attunement.jpg
+          mkdir -p public-media/2026-12-21-chaos-receipt
           python3 - <<'PY'
           from PIL import Image, ImageDraw, ImageFont
-          import os
-          out='public-media/2026-12-21-morning-attunement'
-          navy='#202E43'; ivory='#FFF2D9'; red='#F0A78F'; gold='#E8C17C'
-          def font(n, serif=False):
-              return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/'+('DejaVuSerif.ttf' if serif else 'DejaVuSans.ttf'),n)
-          def line(d,x,y,s,n,c=ivory,serif=False,maxw=936):
-              while d.textlength(s,font=font(n,serif))>maxw: n-=1
-              d.text((x,y),s,font=font(n,serif),fill=c,anchor='lt')
-          def frame(n):
-              im=Image.new('RGB',(1080,1350),navy); d=ImageDraw.Draw(im)
-              line(d,76,70,'S O F T 6 0   /   THE MONDAY EDIT',25,gold)
-              d.line((76,117,1004,117),fill=gold,width=2)
-              d.line((76,1215,1004,1215),fill=gold,width=2)
-              line(d,76,1245,'JANUARY 1  /  WE’RE GOING SOFT',27,gold)
-              line(d,955,1245,n,26,gold,maxw=50)
+          import random
+          out='public-media/2026-12-21-chaos-receipt'
+          ink='#372321'; paper='#FFF3DB'; burg='#681E36'; pink='#F9B7A9'; gold='#D5A760'
+          def f(n,style='sans'):
+              names={'sans':'DejaVuSans.ttf','serif':'DejaVuSerif.ttf','mono':'DejaVuSansMono.ttf'}
+              return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/'+names[style],n)
+          def t(d,x,y,s,n,c=ink,style='sans',w=920):
+              while d.textlength(s,font=f(n,style))>w: n-=1
+              d.text((x,y),s,font=f(n,style),fill=c,anchor='lt')
+          def base(k):
+              im=Image.new('RGB',(1080,1350),burg); d=ImageDraw.Draw(im)
+              t(d,72,62,'S O F T 6 0     /     MONEY NOTES',26,pink)
+              d.line((72,112,1008,112),fill=pink,width=2)
+              d.line((72,1240,1008,1240),fill=pink,width=2)
+              t(d,72,1270,'JANUARY 1  /  WE’RE GOING SOFT',25,pink)
+              t(d,958,1270,k,25,pink,w=48)
               return im,d
-          im,d=frame('01')
-          for y,s in [(179,'Stop planning'),(274,'Monday for a'),(369,'woman who slept'),(464,'eight hours.')]:
-              line(d,76,y,s,82,ivory,True)
-          d.rectangle((76,600,1004,1165),fill='#31415A')
-          line(d,112,638,'THE 20-SECOND CHECK-IN',30,gold)
-          for i,(a,b) in enumerate([('01  Notice','How much energy is actually here?'),('02  Adjust','Move one demanding task if you can.'),('03  Begin','Start with what fits the day you have.')]):
-              y=714+i*140
-              line(d,112,y,a,37,red,True,maxw=850)
-              line(d,112,y+58,b,31,ivory,maxw=850)
+          im,d=base('01')
+          t(d,72,151,'Your chaos has',88,paper,'serif')
+          t(d,72,257,'a receipt.',105,paper,'serif')
+          # A stylized paper receipt, explicitly an illustration, not app UI.
+          d.rounded_rectangle((182,441,920,1183),radius=8,fill='#401322')
+          d.rectangle((150,418,892,1147),fill=paper)
+          d.polygon([(150,1147)]+[(150+i*53,1147+(19 if i%2 else 0)) for i in range(15)]+[(892,1147)],fill=paper)
+          t(d,193,461,'THE COST OF CHAOS',34,ink,'mono',660)
+          t(d,193,521,'ILLUSTRATIVE WEEKLY RECEIPT',23,burg,'mono',660)
+          d.line((193,571,849,571),fill=ink,width=2)
+          for i,(label,amount) in enumerate([('Extra delivery fees','$15'),('Avoidable rush costs','$20'),('Plans you didn’t want','$15')]):
+              y=613+i*85
+              t(d,193,y,label,30,ink,'mono',530)
+              t(d,753,y,amount,30,ink,'mono',100)
+          d.line((193,875,849,875),fill=ink,width=2)
+          t(d,193,908,'WEEKLY TOTAL',29,ink,'mono',390)
+          t(d,733,908,'$50',33,ink,'mono',110)
+          t(d,193,975,'$2,600 / YEAR',65,burg,'serif',660)
+          t(d,193,1060,'IF REPEATED FOR 52 WEEKS',23,ink,'mono',660)
           im.save(out+'/01.jpg',quality=94,subsampling=0)
-          im,d=frame('02')
-          line(d,76,154,'Arrive as you are.',68,ivory,True)
-          line(d,76,242,'Four choices. No performance.',35,red)
-          src=Image.open('/tmp/attunement.jpg').convert('RGB')
-          w,h=src.size
-          src=src.crop((0,0,w,round(h*.81)))
-          src.thumbnail((700,820),Image.Resampling.LANCZOS)
-          x=(1080-src.width)//2
-          im.paste(src,(x,320))
-          d.rectangle((x-2,318,x+src.width+1,321+src.height),outline=gold,width=2)
-          line(d,76,1162,'MORNING ATTUNEMENT  /  ACTUAL APP SCREEN',25,gold)
+          im,d=base('02')
+          t(d,72,155,'What are you',83,paper,'serif')
+          t(d,72,253,'paying to recover',83,paper,'serif')
+          t(d,72,351,'from your life?',83,paper,'serif')
+          d.rectangle((72,490,1008,1098),fill=paper)
+          rows=[('01','Convenience','Fees you would rather avoid.'),('02','Recovery','Optional spending after stressful days.'),('03','Agreeableness','Plans you would rather have declined.')]
+          for i,(n,a,b) in enumerate(rows):
+              y=536+i*172
+              t(d,108,y,n,28,burg,'mono',70)
+              t(d,185,y,a,46,ink,'serif',770)
+              t(d,185,y+70,b,28,ink,'sans',770)
+              if i<2: d.line((108,y+132,970,y+132),fill='#BBA597',width=2)
+          t(d,72,1135,'Calculate yours at Soft60.app.',37,paper,'serif')
+          t(d,72,1191,'Free calculator. No email required.',26,pink)
           im.save(out+'/02.jpg',quality=94,subsampling=0)
-          for name in ('01.jpg','02.jpg'):
-              with Image.open(out+'/'+name) as check:
+          for n in ('01','02'):
+              with Image.open(out+'/'+n+'.jpg') as check:
                   assert check.size==(1080,1350) and check.format=='JPEG'
           PY
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-21-morning-attunement
-          git commit -m 'media: Monday morning attunement editorial'
+          git add public-media/2026-12-21-chaos-receipt
+          git commit -m 'media: original cost of chaos receipt carousel'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
           for n in 01 02; do
-            curl -fLsS --retry 3 --retry-all-errors --max-time 50 -D /tmp/headers -o /tmp/verified.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-21-morning-attunement/$n.jpg"
-            cmp /tmp/verified.jpg "public-media/2026-12-21-morning-attunement/$n.jpg"
+            curl -fLsS --retry 3 --retry-all-errors --max-time 50 -D /tmp/headers -o /tmp/verified.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-21-chaos-receipt/$n.jpg"
+            cmp /tmp/verified.jpg "public-media/2026-12-21-chaos-receipt/$n.jpg"
             grep -i 'content-type: image/jpeg' /tmp/headers
           done
           echo VERIFIED_JPEGS
