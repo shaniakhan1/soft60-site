@@ -1,4 +1,4 @@
-name: Soft60 December 20 afternoon editorial
+name: Soft60 December 20 evening Vault feature
 on:
   push:
     branches: [social-reel-media]
@@ -12,82 +12,54 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render and verify three original carousel images
+      - name: Render real app feature editorial and verify hosting
         shell: bash
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          mkdir -p public-media/2026-12-20-cancellation
+          mkdir -p public-media/2026-12-20-vault
+          curl -fLsS --retry 2 'https://v3b.fal.media/files/b/0ab2fc66/5WoX2CBzLEsUz87Jifzw8_IMG_5181.jpg' -o /tmp/vault.jpg
           python3 - <<'PY'
           from PIL import Image, ImageDraw, ImageFont
-          from pathlib import Path
-          out=Path('public-media/2026-12-20-cancellation')
-          cream='#F5E9D3'; ink='#221F23'; red='#A33F36'; gold='#B69859'; plum='#432C38'
-          def f(n, serif=False):
+          im=Image.new('RGB',(1080,1350),'#1E352F')
+          d=ImageDraw.Draw(im)
+          cream='#F5E8CF'; gold='#D7B774'
+          def font(n, serif=False):
               return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/'+('DejaVuSerif.ttf' if serif else 'DejaVuSans.ttf'),n)
-          def line(d, x,y,s,n,c,serif=False):
-              while d.textlength(s,font=f(n,serif))>920: n-=1
-              d.text((x,y),s,font=f(n,serif),fill=c,anchor='lt')
-          def base(i,bg,fg):
-              im=Image.new('RGB',(1080,1350),bg); d=ImageDraw.Draw(im)
-              line(d,72,66,'S O F T 6 0   /   THE JANUARY EDIT',25,fg)
-              d.line((72,116,1008,116),fill=gold,width=2)
-              d.line((72,1213,1008,1213),fill=gold,width=2)
-              line(d,72,1242,'JANUARY 1  /  WE’RE GOING SOFT',26,fg)
-              d.text((1008,1242),f'0{i} / 03',font=f(26),fill=fg,anchor='rt')
-              return im,d
-          im,d=base(1,plum,cream)
-          line(d,72,166,'Before you buy',86,cream,True)
-          line(d,72,271,'a 2027 planner,',86,cream,True)
-          line(d,72,376,'cancel something.',86,'#F1AA95',True)
-          # illustrated open planner, deliberately editorial, not app UI
-          d.rounded_rectangle((153,570,947,1118),radius=16,fill='#211B21')
-          d.rounded_rectangle((130,548,925,1096),radius=16,fill=cream)
-          d.line((526,550,526,1094),fill='#CEBE9F',width=5)
-          for x in (165,562):
-              for y in range(650,1040,60): d.line((x,y,x+322,y),fill='#C6B69F',width=2)
-          line(d,165,591,'MONDAY',27,ink); line(d,562,591,'TUESDAY',27,ink)
-          for y,s in [(665,'Extra meeting'),(785,'Obligation'),(905,'Unwanted favor')]:
-              d.text((172,y),s,font=f(24),fill=ink)
-              d.line((166,y+15,488,y+15),fill=red,width=5)
-          d.text((562,672),'Space.',font=f(43,True),fill=red)
-          d.line((564,733,868,733),fill=red,width=3)
-          im.save(out/'01.jpg',quality=94,subsampling=0)
-          im,d=base(2,cream,ink)
-          line(d,72,164,'The subtraction',80,ink,True)
-          line(d,72,260,'before the ambition.',75,ink,True)
-          for y,num,heading,body in [(432,'01','A recurring obligation','What can you decline or renegotiate?'),(668,'02','An unnecessary expense','What can you cancel without losing value?'),(904,'03','An imaginary deadline','What can actually wait until January?')]:
-              d.text((72,y),num,font=f(43,True),fill=red)
-              line(d,172,y,heading,50,ink,True)
-              line(d,172,y+81,body,34,ink)
-              d.line((72,y+160,1008,y+160),fill='#D4C2A8',width=2)
-          im.save(out/'02.jpg',quality=94,subsampling=0)
-          im,d=base(3,'#293B34',cream)
-          line(d,72,186,'Make room before',79,cream,True)
-          line(d,72,279,'you make plans.',86,cream,True)
-          d.rectangle((72,460,1008,877),outline=gold,width=3)
-          line(d,112,510,'TODAY’S 5-MINUTE PRACTICE',31,'#E4C489')
-          line(d,112,607,'Choose one thing to remove.',46,cream,True)
-          line(d,112,688,'Send the text. Cancel the renewal.',34,cream)
-          line(d,112,747,'Or take it off your calendar.',34,cream)
-          line(d,72,980,'One less thing to carry into 2027.',45,cream,True)
-          line(d,72,1064,'Explore the 60-day practice at soft60.app.',32,'#E4C489')
-          im.save(out/'03.jpg',quality=94,subsampling=0)
-          for p in out.glob('*.jpg'):
-              with Image.open(p) as im:
-                  assert im.size==(1080,1350) and im.format=='JPEG'
-              assert p.stat().st_size<8000000
+          def line(x,y,s,n,c=cream,serif=False,maxw=936):
+              while d.textlength(s,font=font(n,serif))>maxw: n-=1
+              d.text((x,y),s,font=font(n,serif),fill=c,anchor='lt')
+          line(72,66,'S O F T 6 0   /   INSIDE THE APP',27,gold)
+          d.line((72,116,1008,116),fill=gold,width=2)
+          line(72,161,'What if you collected',74,cream,True)
+          line(72,254,'proof instead of',74,cream,True)
+          line(72,347,'perfect days?',84,gold,True)
+          src=Image.open('/tmp/vault.jpg').convert('RGB')
+          w,h=src.size
+          # Only use the public screenshot's header, not member-specific progress or key.
+          crop=src.crop((0,0,w,round(h*.389)))
+          crop=crop.resize((936,round(crop.height*936/crop.width)),Image.Resampling.LANCZOS)
+          # Keep authentic UI in a clearly labelled screenshot excerpt.
+          crop.thumbnail((900,695))
+          x=(1080-crop.width)//2
+          im.paste(crop,(x,464))
+          d.rectangle((x-2,462,x+crop.width+1,464+crop.height+1),outline=gold,width=2)
+          line(90,1172,'THE VAULT  /  ACTUAL APP SCREEN (CROPPED)',26,gold)
+          d.line((72,1215,1008,1215),fill=gold,width=2)
+          line(72,1242,'JANUARY 1  /  WE’RE GOING SOFT',28,cream)
+          out='public-media/2026-12-20-vault/01.jpg'
+          im.save(out,quality=94,subsampling=0)
+          with Image.open(out) as check:
+              assert check.size==(1080,1350) and check.format=='JPEG'
           PY
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-20-cancellation
-          git commit -m 'media: original January subtraction carousel'
+          git add public-media/2026-12-20-vault
+          git commit -m 'media: original Vault product feature'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          for i in 01 02 03; do
-            curl -fLsS --retry 3 --retry-all-errors --max-time 50 -D /tmp/headers -o /tmp/verified.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-20-cancellation/$i.jpg"
-            cmp /tmp/verified.jpg "public-media/2026-12-20-cancellation/$i.jpg"
-            grep -i 'content-type: image/jpeg' /tmp/headers
-          done
-          echo VERIFIED_JPEGS
+          curl -fLsS --retry 3 --retry-all-errors --max-time 50 -D /tmp/headers -o /tmp/verified.jpg "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-20-vault/01.jpg"
+          cmp /tmp/verified.jpg public-media/2026-12-20-vault/01.jpg
+          grep -i 'content-type: image/jpeg' /tmp/headers
+          echo VERIFIED_JPEG
