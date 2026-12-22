@@ -1,4 +1,4 @@
-name: Soft60 December 21 evening check practice
+name: Soft60 December 22 doorway practice
 on:
   push:
     branches: [social-reel-media]
@@ -12,87 +12,68 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render evening vision practice
+      - name: Render original holiday carousel
         shell: bash
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
-          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
-          mkdir -p public-media/2026-12-21-check-practice /tmp/soft60-evening
-          curl -fLsS --retry 3 --max-time 40 'https://soft60.app/assets/check-sealed.jpg' -o /tmp/soft60-evening/check.jpg
-          curl -fLsS --retry 3 --max-time 40 'https://v3b.fal.media/files/b/0ab2fc67/GbFU-tGwbVYPBFl8Gx20F_Shania%20Headshot.JPG' -o /tmp/soft60-evening/founder.jpg
           python3 - <<'PY'
-          from PIL import Image,ImageDraw,ImageFont,ImageOps
+          from PIL import Image,ImageDraw,ImageFont
           import os
-          W,H=720,1280
-          cream='#F7EAD6'; ink='#24291F'; olive='#263D33'; gold='#BFA16C'
-          out='public-media/2026-12-21-check-practice'
-          tmp='/tmp/soft60-evening'
-          def f(n,serif=False):
-              return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/'+('DejaVuSerif.ttf' if serif else 'DejaVuSans.ttf'),n)
-          def txt(d,x,y,s,n,c=ink,serif=False,maxw=620):
-              while d.textlength(s,font=f(n,serif))>maxw: n-=1
-              d.text((x,y),s,font=f(n,serif),fill=c,anchor='lt')
-          def base(bg,fg):
+          W,H=1080,1350
+          out='public-media/2026-12-22-doorway'
+          os.makedirs(out,exist_ok=True)
+          cream='#F8EBD3'; red='#8B293A'; dark='#253C32'; gold='#C7A778'
+          def font(n,s=False): return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/'+('DejaVuSerif.ttf' if s else 'DejaVuSans.ttf'),n)
+          def txt(d,x,y,t,n,c,s=False,limit=900):
+              while d.textlength(t,font=font(n,s))>limit: n-=1
+              d.text((x,y),t,font=font(n,s),fill=c,anchor='lt')
+          def base(bg,fg,num):
               im=Image.new('RGB',(W,H),bg); d=ImageDraw.Draw(im)
-              txt(d,50,80,'S O F T 6 0   /   THE 60 BOARD',20,fg)
-              d.line((50,120,670,120),fill=fg,width=1)
+              txt(d,80,78,'S O F T 6 0   /   THE HOLIDAY EDIT',26,fg)
+              d.line((80,130,1000,130),fill=fg,width=2)
+              d.line((80,1210,1000,1210),fill=fg,width=2)
+              txt(d,80,1240,'JANUARY 1  /  WE’RE GOING SOFT',23,fg)
+              txt(d,930,1240,num,23,fg,limit=70)
               return im,d
-          def foot(d,fg):
-              d.line((50,1080,670,1080),fill=fg,width=1)
-              txt(d,50,1107,'JANUARY 1  /  WE’RE GOING SOFT',20,fg)
-          im,d=base(olive,cream)
-          txt(d,50,165,'The amount is',58,cream,True)
-          txt(d,50,235,'the easy part.',72,cream,True)
-          photo=Image.open(tmp+'/founder.jpg').convert('RGB')
-          photo=ImageOps.fit(photo,(620,620),centering=(0.5,0.32))
-          im.paste(photo,(50,350))
-          d=ImageDraw.Draw(im)
-          txt(d,50,1000,'SHANIA KHAN  /  FOUNDER',20,cream)
-          foot(d,cream)
-          im.save(tmp+'/01.jpg',quality=94,subsampling=0)
-          im,d=base(cream,olive)
-          txt(d,50,165,'If your check cleared,',53,olive,True)
-          txt(d,50,235,'what would you do',55,olive,True)
-          txt(d,50,305,'on an ordinary Tuesday?',49,olive,True)
-          img=Image.open(tmp+'/check.jpg').convert('RGB')
-          img=ImageOps.contain(img,(620,500))
-          im.paste(img,((W-img.width)//2,420+(500-img.height)//2))
-          d=ImageDraw.Draw(im)
-          txt(d,50,948,'Choose one detail. Put it in writing.',29,olive)
-          foot(d,olive)
-          im.save(tmp+'/02.jpg',quality=94,subsampling=0)
-          im,d=base(olive,cream)
-          txt(d,50,195,'Give the vision',62,cream,True)
-          txt(d,50,271,'a date.',90,cream,True)
-          d.rectangle((50,425,670,860),fill=cream)
-          txt(d,82,466,'TONIGHT’S PRACTICE',25,olive)
-          for i,(num,line) in enumerate([('01','Write down what you want.'),('02','Name one specific next move.'),('03','Put it on your calendar.')]):
-              yy=550+i*92
-              txt(d,82,yy,num,25,olive,maxw=50)
-              txt(d,145,yy,line,31,olive,maxw=480)
-          txt(d,50,934,'Write and seal your digital check',33,cream,True)
-          txt(d,50,981,'free at Soft60.app.',36,cream,True)
-          foot(d,cream)
-          im.save(tmp+'/03.jpg',quality=94,subsampling=0)
-          im=Image.new('RGB',(720,426),cream)
-          for i in range(3):
-              preview=Image.open(tmp+'/0'+str(i+1)+'.jpg');preview.thumbnail((240,426))
-              im.paste(preview,(i*240,0))
-          im.save(out+'/preview.jpg',quality=94)
+          im,d=base(red,cream,'01')
+          for y,t,n in [(180,'You can enter',82),(278,'a room without',82),(376,'entering its mood.',78)]:
+              txt(d,80,y,t,n,cream,True)
+          # graphic architectural doorway, intentionally flat editorial illustration
+          d.rounded_rectangle((355,540,725,1120),radius=178,fill=cream)
+          d.rectangle((355,735,725,1120),fill=cream)
+          d.rounded_rectangle((383,568,697,1090),radius=150,fill=dark)
+          d.rectangle((383,735,697,1090),fill=dark)
+          d.polygon([(400,730),(575,660),(575,1055),(400,1090)],fill=gold)
+          d.line((400,730,400,1090),fill=cream,width=4)
+          d.ellipse((540,850,554,864),fill=dark)
+          d.line((300,1121,780,1121),fill=cream,width=3)
+          txt(d,80,1150,'A 20-second doorway ritual  /  Swipe',27,cream)
+          im.save(out+'/01.jpg',quality=95,subsampling=0)
+          im,d=base(cream,dark,'02')
+          txt(d,80,185,'Before you walk in.',79,dark,True)
+          txt(d,80,295,'A little room between you and the room.',32,dark,True)
+          for y,no,head,detail in [(420,'01','Feel both feet.','Let your weight settle for a moment.'),(650,'02','Unclench your jaw.','Take two easy, unforced breaths.'),(880,'03','Decide what belongs to you.','You can listen without taking it all home.')]:
+              d.line((80,y-28,1000,y-28),fill=gold,width=2)
+              txt(d,80,y,no,31,red)
+              txt(d,170,y,head,48,dark,True,limit=830)
+              txt(d,170,y+83,detail,30,dark,limit=830)
+          txt(d,80,1145,'Keep breathing normally if a count feels uncomfortable.',25,dark)
+          im.save(out+'/02.jpg',quality=95,subsampling=0)
+          for n in ['01.jpg','02.jpg']:
+              x=Image.open(out+'/'+n); assert x.size==(1080,1350) and x.format=='JPEG'
+          
           PY
-          ffmpeg -hide_banner -loglevel error -y -loop 1 -t 3 -i /tmp/soft60-evening/01.jpg -loop 1 -t 5 -i /tmp/soft60-evening/02.jpg -loop 1 -t 6 -i /tmp/soft60-evening/03.jpg -filter_complex '[0:v]fps=30,setsar=1[v0];[1:v]fps=30,setsar=1[v1];[2:v]fps=30,setsar=1[v2];[v0][v1][v2]concat=n=3:v=1:a=0[v]' -map '[v]' -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart public-media/2026-12-21-check-practice/reel.mp4
-          ffprobe -v error -show_entries stream=width,height,codec_name -show_entries format=duration -of json public-media/2026-12-21-check-practice/reel.mp4
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-21-check-practice
-          git commit -m 'media: original evening check practice reel'
+          git add public-media/2026-12-22-doorway
+          git commit -m 'media: original holiday doorway practice'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          for n in reel.mp4 preview.jpg; do
-            curl -fLsS --retry 3 --retry-all-errors --max-time 50 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-21-check-practice/$n"
-            cmp /tmp/verified "public-media/2026-12-21-check-practice/$n"
+          for n in 01.jpg 02.jpg; do
+            curl -fLsS --retry 3 --retry-all-errors --max-time 50 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-22-doorway/$n"
+            cmp /tmp/verified "public-media/2026-12-22-doorway/$n"
             grep -i 'content-type:' /tmp/headers
           done
           echo VERIFIED_MEDIA
