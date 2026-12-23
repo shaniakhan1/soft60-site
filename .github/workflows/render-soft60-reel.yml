@@ -1,4 +1,4 @@
-name: Soft60 December 22 doorway practice
+name: Soft60 December 23 money practice
 on:
   push:
     branches: [social-reel-media]
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render original holiday carousel
+      - name: Render original money practice
         shell: bash
         run: |
           set -euo pipefail
@@ -20,60 +20,57 @@ jobs:
           python3 - <<'PY'
           from PIL import Image,ImageDraw,ImageFont
           import os
-          W,H=1080,1350
-          out='public-media/2026-12-22-doorway'
+          out='public-media/2026-12-23-money-boundary'
           os.makedirs(out,exist_ok=True)
-          cream='#F8EBD3'; red='#8B293A'; dark='#253C32'; gold='#C7A778'
-          def font(n,s=False): return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/'+('DejaVuSerif.ttf' if s else 'DejaVuSans.ttf'),n)
-          def txt(d,x,y,t,n,c,s=False,limit=900):
-              while d.textlength(t,font=font(n,s))>limit: n-=1
-              d.text((x,y),t,font=font(n,s),fill=c,anchor='lt')
+          W,H=1080,1350
+          ink='#243C32'; paper='#F5EAD5'; red='#8F283D'; gold='#C6A574'
+          def f(n,serif=False): return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/'+('DejaVuSerif.ttf' if serif else 'DejaVuSans.ttf'),n)
+          def t(d,x,y,s,n,c,serif=False,limit=920):
+              while d.textlength(s,font=f(n,serif))>limit: n-=1
+              d.text((x,y),s,font=f(n,serif),fill=c,anchor='lt')
           def base(bg,fg,num):
               im=Image.new('RGB',(W,H),bg); d=ImageDraw.Draw(im)
-              txt(d,80,78,'S O F T 6 0   /   THE HOLIDAY EDIT',26,fg)
-              d.line((80,130,1000,130),fill=fg,width=2)
-              d.line((80,1210,1000,1210),fill=fg,width=2)
-              txt(d,80,1240,'JANUARY 1  /  WE’RE GOING SOFT',23,fg)
-              txt(d,930,1240,num,23,fg,limit=70)
+              t(d,80,76,'S O F T 6 0    /    MONEY PRACTICE',25,fg)
+              d.line((80,133,1000,133),fill=gold,width=3)
+              d.line((80,1210,1000,1210),fill=gold,width=3)
+              t(d,80,1240,'JANUARY 1  /  WE’RE GOING SOFT',24,fg)
+              t(d,943,1240,num,24,fg)
               return im,d
-          im,d=base(red,cream,'01')
-          for y,t,n in [(180,'You can enter',82),(278,'a room without',82),(376,'entering its mood.',78)]:
-              txt(d,80,y,t,n,cream,True)
-          # graphic architectural doorway, intentionally flat editorial illustration
-          d.rounded_rectangle((355,540,725,1120),radius=178,fill=cream)
-          d.rectangle((355,735,725,1120),fill=cream)
-          d.rounded_rectangle((383,568,697,1090),radius=150,fill=dark)
-          d.rectangle((383,735,697,1090),fill=dark)
-          d.polygon([(400,730),(575,660),(575,1055),(400,1090)],fill=gold)
-          d.line((400,730,400,1090),fill=cream,width=4)
-          d.ellipse((540,850,554,864),fill=dark)
-          d.line((300,1121,780,1121),fill=cream,width=3)
-          txt(d,80,1150,'A 20-second doorway ritual  /  Swipe',27,cream)
+          im,d=base(ink,paper,'01')
+          for y,s,n in [(190,'Generosity is',86),(300,'not a spending',86),(410,'requirement.',96)]:
+              t(d,80,y,s,n,paper,True)
+          # illustrated gift tag and tied ribbon
+          d.rounded_rectangle((240,650,840,1080),radius=10,fill=paper)
+          d.rectangle((240,827,840,890),fill=red)
+          d.rectangle((509,650,571,1080),fill=red)
+          d.ellipse((363,571,540,661),outline=gold,width=13)
+          d.ellipse((540,571,717,661),outline=gold,width=13)
+          d.line((540,650,438,718),fill=gold,width=10)
+          d.line((540,650,643,718),fill=gold,width=10)
+          t(d,80,1142,'A money practice for December 23  /  Swipe',29,paper)
           im.save(out+'/01.jpg',quality=95,subsampling=0)
-          im,d=base(cream,dark,'02')
-          txt(d,80,185,'Before you walk in.',79,dark,True)
-          txt(d,80,295,'A little room between you and the room.',32,dark,True)
-          for y,no,head,detail in [(420,'01','Feel both feet.','Let your weight settle for a moment.'),(650,'02','Unclench your jaw.','Take two easy, unforced breaths.'),(880,'03','Decide what belongs to you.','You can listen without taking it all home.')]:
-              d.line((80,y-28,1000,y-28),fill=gold,width=2)
-              txt(d,80,y,no,31,red)
-              txt(d,170,y,head,48,dark,True,limit=830)
-              txt(d,170,y+83,detail,30,dark,limit=830)
-          txt(d,80,1145,'Keep breathing normally if a count feels uncomfortable.',25,dark)
+          im,d=base(paper,ink,'02')
+          t(d,80,196,'Before the last gift.',76,ink,True)
+          t(d,80,310,'Three questions before you pay:',34,ink)
+          for y,no,q,detail in [(440,'01','Would I still buy this','if nobody knew what it cost?'),(675,'02','Is it in my budget','or am I buying relief from guilt?'),(910,'03','What would feel generous','without making January harder?')]:
+              d.line((80,y-30,1000,y-30),fill=gold,width=2)
+              t(d,80,y,no,32,red)
+              t(d,170,y,q,51,ink,True,830)
+              t(d,170,y+80,detail,35,ink,False,830)
           im.save(out+'/02.jpg',quality=95,subsampling=0)
           for n in ['01.jpg','02.jpg']:
               x=Image.open(out+'/'+n); assert x.size==(1080,1350) and x.format=='JPEG'
-          
           PY
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-22-doorway
-          git commit -m 'media: original holiday doorway practice'
+          git add public-media/2026-12-23-money-boundary
+          git commit -m 'media: original holiday money boundary'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
           for n in 01.jpg 02.jpg; do
-            curl -fLsS --retry 3 --retry-all-errors --max-time 50 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-22-doorway/$n"
-            cmp /tmp/verified "public-media/2026-12-22-doorway/$n"
+            curl -fLsS --retry 3 --retry-all-errors --max-time 50 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-23-money-boundary/$n"
+            cmp /tmp/verified "public-media/2026-12-23-money-boundary/$n"
             grep -i 'content-type:' /tmp/headers
           done
           echo VERIFIED_MEDIA
