@@ -1,4 +1,4 @@
-name: Soft60 December 23 money practice
+name: Soft60 December 23 evening Restore
 on:
   push:
     branches: [social-reel-media]
@@ -12,65 +12,54 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render original money practice
+      - name: Render genuine Restore feature editorial
         shell: bash
         run: |
           set -euo pipefail
           python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
+          curl -fLsS --max-time 40 'https://v3b.fal.media/files/b/0ab2fc64/wgQxl3wvwz60CrHqYbs_d_IMG_5173%281%29.jpg' -o /tmp/restore.jpg
           python3 - <<'PY'
-          from PIL import Image,ImageDraw,ImageFont
+          from PIL import Image,ImageDraw,ImageFont,ImageOps
           import os
-          out='public-media/2026-12-23-money-boundary'
+          out='public-media/2026-12-23-evening-restore'
           os.makedirs(out,exist_ok=True)
-          W,H=1080,1350
-          ink='#243C32'; paper='#F5EAD5'; red='#8F283D'; gold='#C6A574'
-          def f(n,serif=False): return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/'+('DejaVuSerif.ttf' if serif else 'DejaVuSans.ttf'),n)
-          def t(d,x,y,s,n,c,serif=False,limit=920):
-              while d.textlength(s,font=f(n,serif))>limit: n-=1
-              d.text((x,y),s,font=f(n,serif),fill=c,anchor='lt')
-          def base(bg,fg,num):
-              im=Image.new('RGB',(W,H),bg); d=ImageDraw.Draw(im)
-              t(d,80,76,'S O F T 6 0    /    MONEY PRACTICE',25,fg)
-              d.line((80,133,1000,133),fill=gold,width=3)
-              d.line((80,1210,1000,1210),fill=gold,width=3)
-              t(d,80,1240,'JANUARY 1  /  WE’RE GOING SOFT',24,fg)
-              t(d,943,1240,num,24,fg)
-              return im,d
-          im,d=base(ink,paper,'01')
-          for y,s,n in [(190,'Generosity is',86),(300,'not a spending',86),(410,'requirement.',96)]:
-              t(d,80,y,s,n,paper,True)
-          # illustrated gift tag and tied ribbon
-          d.rounded_rectangle((240,650,840,1080),radius=10,fill=paper)
-          d.rectangle((240,827,840,890),fill=red)
-          d.rectangle((509,650,571,1080),fill=red)
-          d.ellipse((363,571,540,661),outline=gold,width=13)
-          d.ellipse((540,571,717,661),outline=gold,width=13)
-          d.line((540,650,438,718),fill=gold,width=10)
-          d.line((540,650,643,718),fill=gold,width=10)
-          t(d,80,1142,'A money practice for December 23  /  Swipe',29,paper)
-          im.save(out+'/01.jpg',quality=95,subsampling=0)
-          im,d=base(paper,ink,'02')
-          t(d,80,196,'Before the last gift.',76,ink,True)
-          t(d,80,310,'Three questions before you pay:',34,ink)
-          for y,no,q,detail in [(440,'01','Would I still buy this','if nobody knew what it cost?'),(675,'02','Is it in my budget','or am I buying relief from guilt?'),(910,'03','What would feel generous','without making January harder?')]:
-              d.line((80,y-30,1000,y-30),fill=gold,width=2)
-              t(d,80,y,no,32,red)
-              t(d,170,y,q,51,ink,True,830)
-              t(d,170,y+80,detail,35,ink,False,830)
-          im.save(out+'/02.jpg',quality=95,subsampling=0)
-          for n in ['01.jpg','02.jpg']:
-              x=Image.open(out+'/'+n); assert x.size==(1080,1350) and x.format=='JPEG'
+          im=Image.new('RGB',(1080,1350),'#352536')
+          d=ImageDraw.Draw(im)
+          cream='#F5E8D0'; gold='#D0AF81'; rose='#E1B5AB'
+          def font(n,serif=False):
+              return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/'+('DejaVuSerif.ttf' if serif else 'DejaVuSans.ttf'),n)
+          def t(x,y,s,n,c=cream,serif=False):
+              d.text((x,y),s,font=font(n,serif),fill=c,anchor='lt')
+          t(64,56,'S O F T 6 0  /  RESTORE',24,gold)
+          d.line((64,112,1016,112),fill=gold,width=2)
+          screen=ImageOps.exif_transpose(Image.open('/tmp/restore.jpg')).convert('RGB')
+          assert screen.height>screen.width
+          screen.thumbnail((486,1000),Image.Resampling.LANCZOS)
+          x=1007-screen.width;y=165
+          d.rounded_rectangle((x-13,y-13,x+screen.width+13,y+screen.height+13),radius=18,fill='#E8D9BF')
+          im.paste(screen,(x,y))
+          for yy,line in [(220,'You can'),(290,'leave the'),(360,'party.'),(460,'Even if'),(530,'you stay.')]:
+              t(64,yy,line,54,cream,True)
+          d.line((64,640,455,640),fill=gold,width=2)
+          for yy,line in [(690,'Give yourself five'),(735,'quiet minutes before'),(780,'the next obligation.')]:
+              t(64,yy,line,29,rose)
+          t(64,1000,'RESTORE',31,gold)
+          t(64,1045,'Inside Soft60',27,cream)
+          d.line((64,1205,1016,1205),fill=gold,width=2)
+          t(64,1241,'JANUARY 1  /  WE’RE GOING SOFT',26,cream)
+          t(763,1245,'ACTUAL APP SCREEN',18,gold)
+          im.save(out+'/restore.jpg',quality=91,subsampling=0)
+          im.thumbnail((540,675)); im.save(out+'/preview.jpg',quality=76)
+          assert Image.open(out+'/restore.jpg').size==(1080,1350)
           PY
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-23-money-boundary
-          git commit -m 'media: original holiday money boundary'
+          git add public-media/2026-12-23-evening-restore
+          git commit -m 'media: original December 23 Restore feature'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          for n in 01.jpg 02.jpg; do
-            curl -fLsS --retry 3 --retry-all-errors --max-time 50 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-23-money-boundary/$n"
-            cmp /tmp/verified "public-media/2026-12-23-money-boundary/$n"
-            grep -i 'content-type:' /tmp/headers
-          done
+          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-23-evening-restore/restore.jpg"
+          cmp /tmp/verified public-media/2026-12-23-evening-restore/restore.jpg
+          grep -i 'content-type:' /tmp/headers
           echo VERIFIED_MEDIA
