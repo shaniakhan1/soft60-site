@@ -1,4 +1,4 @@
-name: Soft60 December 24 Christmas Eve editorial
+name: Soft60 December 25 Christmas editorial
 on:
   push:
     branches: [social-reel-media]
@@ -12,71 +12,121 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render original editorial
+      - name: Render original illustrated Christmas card
         shell: bash
         run: |
           set -euo pipefail
-          python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
+          python3 -m pip install --user --break-system-packages pillow fonttools brotli
+          git fetch --depth=1 origin main
+          for name in dmserifdisplay-v17-3f5fbefc dmserifdisplay-v17-b867c8dc dmsans-v17-713ca32c; do
+            git show FETCH_HEAD:assets/fonts/$name.woff2 > /tmp/$name.woff2
+          done
           python3 - <<'PY'
           from PIL import Image,ImageDraw,ImageFont,ImageFilter
-          import math,random,os
-          out='public-media/2026-12-24-christmas-presence'
-          os.makedirs(out,exist_ok=True)
+          from fontTools.ttLib import TTFont
+          import os,random,math
           W,H=1080,1350
-          im=Image.new('RGB',(W,H),'#F3E8D1')
+          out='public-media/2026-12-25-soft-christmas'
+          os.makedirs(out,exist_ok=True)
+          random.seed(2512)
+          paper=(250,246,237); ink='#3b2734'; plum='#5a293e'; gold='#ab8740'
+          fonts=['dmserifdisplay-v17-3f5fbefc','dmserifdisplay-v17-b867c8dc','dmsans-v17-713ca32c']
+          for n in fonts:
+              f=TTFont('/tmp/'+n+'.woff2');f.flavor=None;f.save('/tmp/'+n+'.ttf')
+          def font(n,k=0):
+              return ImageFont.truetype('/tmp/'+fonts[k]+'.ttf',n)
+          im=Image.new('RGB',(W,H));p=im.load()
+          for y in range(H):
+              for x in range(W):
+                  glow=math.exp(-((x-190)**2/390**2+(y-510)**2/560**2))
+                  shade=0.075*(y/H)+0.035*(x/W)
+                  noise=random.gauss(0,0.8)
+                  p[x,y]=tuple(max(0,min(255,int(c*(1-shade)+glow*v+noise))) for c,v in zip(paper,(5,5,3)))
+          # Hand-illustrated print: angled winter light across the plaster wall.
+          light=Image.new('RGBA',(W,H));d=ImageDraw.Draw(light)
+          d.polygon([(50,100),(420,100),(680,1110),(318,1110)],fill=(255,249,217,45))
+          d.polygon([(465,100),(515,100),(790,1110),(735,1110)],fill=(255,250,221,31))
+          im=Image.alpha_composite(im.convert('RGBA'),light.filter(ImageFilter.GaussianBlur(26)))
           d=ImageDraw.Draw(im)
-          ink='#263E35'; red='#8D2438'; gold='#A18452'
-          random.seed(24)
-          for i in range(34000):
-              x=random.randrange(W);y=random.randrange(H)
-              d.point((x,y),fill=random.choice(['#F2E7D0','#F0E5CE','#F6EBD5','#EEE2CA']))
-          def font(n,kind='sans'):
-              return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/'+{'serif':'DejaVuSerif.ttf','italic':'DejaVuSerif-Italic.ttf','sans':'DejaVuSans.ttf'}[kind],n)
-          def text(x,y,s,n,c=ink,k='sans'):
-              f=font(n,k)
-              assert d.textlength(s,font=f)<=W-x-55,(s,d.textlength(s,font=f))
-              d.text((x,y),s,font=f,fill=c,anchor='lt')
-          d.rectangle((38,38,1042,1312),outline=gold,width=2)
-          text(76,75,'S O F T 6 0   /   THE CHRISTMAS EDIT',25)
-          d.line((76,130,1004,130),fill=gold,width=2)
-          text(76,179,'The photo is',83,ink,'serif')
-          text(76,284,'not the occasion.',83,red,'italic')
-          # Graphic of a photographic viewfinder containing a candle at a table.
-          d.rounded_rectangle((76,433,1004,865),radius=6,fill='#293D34')
-          for x,y,dx,dy in [(115,471,1,1),(965,471,-1,1),(115,827,1,-1),(965,827,-1,-1)]:
-              d.line((x,y,x+63*dx,y),fill='#E8D9B7',width=3)
-              d.line((x,y,x,y+63*dy),fill='#E8D9B7',width=3)
-          glow=Image.new('RGBA',(W,H))
-          g=ImageDraw.Draw(glow)
-          for r in range(140,0,-2):
-              a=int(1+24*(1-r/140)**2)
-              g.ellipse((540-r,595-r,540+r,595+r),fill=(249,195,99,a))
-          im=Image.alpha_composite(im.convert('RGBA'),glow).convert('RGB');d=ImageDraw.Draw(im)
-          d.ellipse((284,760,796,824),fill='#1D3028')
-          d.ellipse((358,735,722,787),fill='#D3B174')
-          d.rectangle((499,605,581,755),fill='#E8D6A8')
-          d.ellipse((499,595,581,621),fill='#F6E8C6')
-          d.polygon([(540,503),(520,549),(518,570),(526,587),(540,592),(553,584),(562,568),(558,548)],fill='#E2A64A')
-          d.polygon([(540,551),(532,573),(540,586),(549,573)],fill='#FFF1C9')
-          d.line((540,588,540,607),fill='#4C382A',width=3)
-          text(76,908,'A tiny Christmas Eve practice:',34,red,'serif')
-          text(76,974,'01   Put the phone down for one conversation.',29)
-          text(76,1030,'02   Notice one detail you want to remember.',29)
-          text(76,1086,'03   Let the moment be enough without proof.',29)
-          d.line((76,1179,1004,1179),fill=gold,width=2)
-          text(76,1217,'JANUARY 1  /  WE’RE GOING SOFT',26,ink)
-          im.save(out+'/presence.jpg',quality=92,subsampling=0)
-          im.thumbnail((540,675));im.save(out+'/preview.jpg',quality=80)
-          assert Image.open(out+'/presence.jpg').size==(1080,1350)
+          d.rectangle((35,35,1045,1315),outline='#ab8740',width=2)
+          def centered(s,y,n,k=0,c=ink):
+              f=font(n,k);b=d.textbbox((0,0),s,font=f)
+              assert b[2]-b[0]<950
+              d.text((540,y),s,font=f,fill=c,anchor='mt')
+          def spaced(s,y,n,spacing=7,c=plum):
+              f=font(n,2); width=sum(d.textlength(a,font=f) for a in s)+spacing*(len(s)-1)
+              x=(W-width)/2
+              for a in s:
+                  d.text((x,y),a,font=f,fill=c,anchor='lt');x+=d.textlength(a,font=f)+spacing
+          spaced('SOFT60',84,31,7)
+          d.line((460,145,620,145),fill=gold,width=2)
+          centered("You don't have",210,92)
+          centered("to earn",314,92)
+          centered("a soft day.",416,105,1,plum)
+          # Painted botanical tree vignette, layered evergreen sprigs and warm light.
+          floor=Image.new('RGBA',(W,H));fd=ImageDraw.Draw(floor)
+          fd.ellipse((246,1147,865,1233),fill=(67,42,42,39))
+          im=Image.alpha_composite(im,floor.filter(ImageFilter.GaussianBlur(20)))
+          d=ImageDraw.Draw(im)
+          cx=540;top=575;bottom=1170
+          # ivory linen tree skirt, burgundy velvet ribbon
+          d.ellipse((350,1145,730,1210),fill='#e4d8c8',outline='#c8b49b',width=2)
+          d.ellipse((400,1156,680,1197),fill='#f3ede3')
+          d.rounded_rectangle((524,700,556,1185),radius=5,fill='#766047')
+          needle_colors=['#344b39','#425841','#53634b','#657257','#374f3e','#7a8261','#263f35']
+          tips=[]
+          for i in range(15):
+              y=top+32+i*37
+              span=22+i*17
+              for sign in [-1,1]:
+                  for j in range(6):
+                      yy=y+random.uniform(-12,13); reach=span*random.uniform(.57,1.13)
+                      ex=cx+sign*reach; ey=yy+random.uniform(17,51)
+                      d.line((cx,yy,ex,ey),fill='#596249',width=max(2,4-i//5))
+                      for z in range(1,26):
+                          t=z/26;xx=cx+(ex-cx)*t;py=yy+(ey-yy)*t
+                          ll=random.uniform(12,31)*(0.75+0.25*(1-t))
+                          for side in (-1,1):
+                              nx=xx+sign*ll*.63;ny=py+side*ll*.66
+                              d.line((xx,py,nx,ny),fill=random.choice(needle_colors),width=random.choice([1,2,2,3]))
+                      if j in (1,4):tips.append((ex-sign*8,ey-7))
+          # top sprig
+          for j in range(24):
+              yy=top+j*3
+              for s in (-1,1):
+                  d.line((cx,yy,cx+s*(5+j*.8),yy+12),fill=random.choice(needle_colors),width=2)
+          # fairy lights, luminous but understated
+          chosen=random.sample(tips,32)
+          glow=Image.new('RGBA',(W,H));gd=ImageDraw.Draw(glow)
+          for x,y in chosen:
+              gd.ellipse((x-12,y-12,x+12,y+12),fill=(255,211,124,115))
+          im=Image.alpha_composite(im,glow.filter(ImageFilter.GaussianBlur(8)))
+          d=ImageDraw.Draw(im)
+          for x,y in chosen:
+              d.ellipse((x-3,y-3,x+3,y+3),fill='#fff1c5')
+          # Velvet ornaments and brass hangers
+          for x,y,r in [(481,796,10),(596,868,13),(429,947,14),(660,1004,11),(507,1090,14),(625,1130,11)]:
+              d.line((x,y-19,x,y-r),fill=gold,width=2)
+              d.ellipse((x-r,y-r,x+r,y+r),fill=plum,outline='#813e51',width=2)
+              d.ellipse((x-r*.55,y-r*.68,x-r*.1,y-r*.23),fill='#ac6f7d')
+          # Small luxury parcel, hand-tied ribbon
+          d.rounded_rectangle((751,1151,876,1218),radius=3,fill='#f3ede3',outline='#c4ab8b',width=2)
+          d.rectangle((801,1152,820,1217),fill=plum)
+          d.polygon([(805,1152),(772,1128),(775,1116),(805,1141),(830,1114),(843,1128),(820,1154)],fill=plum)
+          d.line((81,1250,999,1250),fill='#ab8740',width=1)
+          spaced('MERRY CHRISTMAS',1271,22,4)
+          im.convert('RGB').save(out+'/christmas.jpg',quality=93,subsampling=0)
+          im.thumbnail((540,675));im.convert('RGB').save(out+'/preview.jpg',quality=86)
+          assert Image.open(out+'/christmas.jpg').size==(1080,1350)
           PY
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-24-christmas-presence
-          git commit -m 'media: original Christmas Eve presence editorial'
+          git add public-media/2026-12-25-soft-christmas
+          git commit -m 'media: original Soft60 Christmas greeting'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-24-christmas-presence/presence.jpg"
-          cmp /tmp/verified public-media/2026-12-24-christmas-presence/presence.jpg
+          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-25-soft-christmas/christmas.jpg"
+          cmp /tmp/verified public-media/2026-12-25-soft-christmas/christmas.jpg
           grep -i 'content-type:' /tmp/headers
           echo VERIFIED_MEDIA
