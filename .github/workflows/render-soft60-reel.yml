@@ -1,4 +1,4 @@
-name: Soft60 December 26 morning editorial
+name: Soft60 December 26 money appointment
 on:
   push:
     branches: [social-reel-media]
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render morning grounding editorial
+      - name: Render original Money Practice editorial using official public app screenshot
         shell: bash
         run: |
           set -euo pipefail
@@ -21,59 +21,60 @@ jobs:
           for name in dmserifdisplay-v17-3f5fbefc dmserifdisplay-v17-b867c8dc dmsans-v17-713ca32c; do
             git show FETCH_HEAD:assets/fonts/$name.woff2 > /tmp/$name.woff2
           done
+          curl -fLsS --max-time 45 'https://v3b.fal.media/files/b/0ab2fc65/PwbmxXuxYd4RL3iEUdPGr_IMG_5176%281%29.jpg' -o /tmp/official-money.jpg
           python3 - <<'PY'
-          from PIL import Image,ImageDraw,ImageFont,ImageFilter
+          from PIL import Image,ImageDraw,ImageFont,ImageOps,ImageFilter
           from fontTools.ttLib import TTFont
-          import os, random, math
+          import os
           W,H=1080,1350
-          out='public-media/2026-12-26-morning-pause'
+          out='public-media/2026-12-26-money-appointment'
           os.makedirs(out,exist_ok=True)
           names=['dmserifdisplay-v17-3f5fbefc','dmserifdisplay-v17-b867c8dc','dmsans-v17-713ca32c']
           for n in names:
               f=TTFont('/tmp/'+n+'.woff2');f.flavor=None;f.save('/tmp/'+n+'.ttf')
           def font(n,k=0):return ImageFont.truetype('/tmp/'+names[k]+'.ttf',n)
-          random.seed(26)
-          im=Image.new('RGB',(W,H));p=im.load()
-          for y in range(H):
-              for x in range(W):
-                  r=random.gauss(0,0.8)
-                  light=4*math.exp(-((x-180)**2/500**2+(y-150)**2/700**2))
-                  p[x,y]=tuple(int(max(0,min(255,c+light-4*y/H+r))) for c in (245,239,228))
-          d=ImageDraw.Draw(im)
-          ink='#402c37';plum='#5a293e';gold='#ab8740'
-          def txt(s,x,y,n,k=0,c=ink,anchor='lt'):
-              f=font(n,k);b=d.textbbox((x,y),s,font=f,anchor=anchor)
-              assert b[0]>=42 and b[2]<=1038 and b[3]<=1320,(s,b)
-              d.text((x,y),s,font=f,fill=c,anchor=anchor)
-          d.rectangle((34,34,1046,1316),outline=gold,width=2)
-          txt('SOFT60',88,90,35,2,plum)
-          txt('THE MORNING EDIT / 26 DEC',88,159,27,2,plum)
-          d.line((88,211,992,211),fill=gold,width=2)
-          txt('The day after',88,258,99)
-          txt('Christmas is not',88,367,99)
-          txt('a performance',88,476,99,1,plum)
-          txt('review.',88,585,99,1,plum)
-          # Burgundy editorial panel, three useful steps, restrained gold rules
-          d.rectangle((88,748,992,1157),fill=plum)
-          for i,(num,head,sub) in enumerate([('01','Feet on the floor.','Notice what is supporting you.'),('02','Let your jaw soften.','You can put your shoulders down.'),('03','Three comfortable breaths.','No holding. No forcing.')]):
-              y=778+i*125
-              txt(num,120,y+7,28,2,'#e3c589')
-              txt(head,195,y,46,0,'#fff7e9')
-              txt(sub,195,y+59,27,2,'#f0dfd4')
-              if i<2:d.line((120,y+107,960,y+107),fill='#98727d',width=1)
-          txt('JANUARY 1  /  WE ARE GOING SOFT',540,1220,27,2,plum,'mt')
-          im.save(out+'/morning.jpg',quality=94,subsampling=0)
-          im.thumbnail((540,675));im.save(out+'/preview.jpg',quality=86)
-          assert Image.open(out+'/morning.jpg').size==(1080,1350)
+          im=Image.new('RGB',(W,H),'#412331');d=ImageDraw.Draw(im)
+          ivory='#f7eddf';gold='#d8b87a';muted='#e0cbd0'
+          def txt(s,x,y,n,k=0,c=ivory,maxw=990):
+              f=font(n,k);b=d.textbbox((x,y),s,font=f)
+              assert b[2]<=x+maxw and b[2]<=1042 and b[3]<1320,(s,b)
+              d.text((x,y),s,font=f,fill=c)
+          d.rectangle((32,32,1048,1318),outline=gold,width=2)
+          txt('SOFT60',76,72,37,2,gold)
+          txt('THE MONEY EDIT  /  26 DEC',76,139,25,2,muted)
+          d.line((76,195,1004,195),fill=gold,width=2)
+          txt('Give your',76,245,76,maxw=475)
+          txt('money an',76,333,76,maxw=475)
+          txt('appointment.',76,421,68,maxw=475)
+          txt('Not a crisis.',76,515,66,1,gold,maxw=475)
+          d.line((76,640,500,640),fill=gold,width=2)
+          txt('01  Look at one balance.',76,683,27,2,maxw=430)
+          txt('02  Choose one money move.',76,756,27,2,maxw=430)
+          txt('03  Put it on the calendar.',76,829,27,2,maxw=430)
+          txt('No dramatic overhaul.',76,947,29,1,gold,maxw=430)
+          txt('One deliberate decision.',76,994,28,2,muted,maxw=430)
+          src=ImageOps.exif_transpose(Image.open('/tmp/official-money.jpg')).convert('RGB')
+          print('SOURCE_SIZE',src.size)
+          src.thumbnail((440,930),Image.Resampling.LANCZOS)
+          assert src.height>500 and src.width>250
+          x=550+(440-src.width)//2;y=230+(930-src.height)//2
+          d.rounded_rectangle((x-9,y-9,x+src.width+9,y+src.height+9),radius=23,fill='#e3cfa9')
+          im.paste(src,(x,y))
+          txt('ACTUAL SOFT60 APP',572,1170,23,2,gold,maxw=410)
+          d.line((76,1220,1004,1220),fill=gold,width=2)
+          txt('JANUARY 1  /  WE ARE GOING SOFT',76,1250,27,2,ivory)
+          im.save(out+'/money.jpg',quality=94,subsampling=0)
+          im.thumbnail((540,675));im.save(out+'/preview.jpg',quality=85)
+          assert Image.open(out+'/money.jpg').size==(1080,1350)
           PY
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-26-morning-pause
-          git commit -m 'media: original December 26 morning grounding editorial'
+          git add public-media/2026-12-26-money-appointment
+          git commit -m 'media: December 26 original money appointment editorial'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-26-morning-pause/morning.jpg"
-          cmp /tmp/verified public-media/2026-12-26-morning-pause/morning.jpg
+          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-26-money-appointment/money.jpg"
+          cmp /tmp/verified public-media/2026-12-26-money-appointment/money.jpg
           grep -i 'content-type:' /tmp/headers
           echo VERIFIED_MEDIA
