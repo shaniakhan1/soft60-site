@@ -1,4 +1,4 @@
-name: Soft60 December 28 Morning Attunement
+name: Soft60 December 28 Goodbye Theory
 on:
   push:
     branches: [social-reel-media]
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render morning editorial with real public app screen
+      - name: Render original editorial
         shell: bash
         run: |
           set -euo pipefail
@@ -21,53 +21,49 @@ jobs:
           for name in dmserifdisplay-v17-3f5fbefc dmserifdisplay-v17-b867c8dc dmsans-v17-713ca32c; do
             git show FETCH_HEAD:assets/fonts/$name.woff2 > /tmp/$name.woff2
           done
-          curl -fLsS --retry 2 --max-time 35 'https://v3b.fal.media/files/b/0ab2fc66/jvl4LDLwUxu2SrrXkJ0eF_IMG_5182.jpg' -o /tmp/attune.jpg
           python3 - <<'PY'
-          from PIL import Image,ImageDraw,ImageFont,ImageOps
+          from PIL import Image, ImageDraw, ImageFont
           from fontTools.ttLib import TTFont
           import os
-          out='public-media/2026-12-28-morning-attunement'
+          out='public-media/2026-12-28-goodbye-goals'
           os.makedirs(out,exist_ok=True)
           names=['dmserifdisplay-v17-3f5fbefc','dmserifdisplay-v17-b867c8dc','dmsans-v17-713ca32c']
           for n in names:
-              f=TTFont('/tmp/'+n+'.woff2');f.flavor=None;f.save('/tmp/'+n+'.ttf')
-          def font(n,k=0):return ImageFont.truetype('/tmp/'+names[k]+'.ttf',n)
-          im=Image.new('RGB',(1080,1350),'#412331');d=ImageDraw.Draw(im)
-          ivory='#f8eedf'; gold='#d8b87a'; plum='#412331'
-          def txt(s,x,y,n,k=0,c=ivory,center=False):
+              f=TTFont('/tmp/'+n+'.woff2'); f.flavor=None; f.save('/tmp/'+n+'.ttf')
+          def font(n,k=0): return ImageFont.truetype('/tmp/'+names[k]+'.ttf',n)
+          im=Image.new('RGB',(1080,1350),'#f8eedf');d=ImageDraw.Draw(im)
+          plum='#412331'; gold='#a67c45'; ivory='#f8eedf'
+          def txt(s,x,y,n,k=0,c=plum,center=False):
               f=font(n,k);b=d.textbbox((0,0),s,font=f)
-              if center:x=int(x-(b[2]-b[0])/2)
-              assert x>=55 and x+b[2]<=1025 and y+b[3]<1320,(s,x,b,y)
+              if center: x=int(x-(b[2]-b[0])/2)
+              assert x>=58 and x+b[2]<=1022 and y+b[3]<1310,(s,x,b,y)
               d.text((x,y),s,font=f,fill=c)
-          d.rectangle((35,35,1045,1315),outline=gold,width=2)
-          txt('S O F T 6 0   /   M O N D A Y   E D I T',540,70,24,2,gold,True)
-          txt('Your calendar',540,140,92,0,ivory,True)
-          txt('does not get to tell',540,240,79,0,ivory,True)
-          txt('you how you feel.',540,332,84,1,gold,True)
-          d.rectangle((80,470,1000,1118),fill=ivory)
-          src=ImageOps.exif_transpose(Image.open('/tmp/attune.jpg')).convert('RGB')
-          src.thumbnail((410,580),Image.Resampling.LANCZOS)
-          im.paste(src,(555+(410-src.width)//2,500+(580-src.height)//2))
-          txt('BEFORE THE LIST',115,525,30,2,'#896341')
-          for s,y in [('How are you',610),('actually',676),('arriving?',742)]:
-              txt(s,115,y,56,0,plum)
-          txt('Still. Activated.',115,862,30,2,plum)
-          txt('Heavy. Aligned.',115,904,30,2,plum)
-          txt('Morning Attunement',115,1025,27,2,'#896341')
-          txt('JANUARY 1  /  WE ARE GOING SOFT',540,1174,27,2,gold,True)
-          txt('Explore Soft60 at the link in bio.',540,1224,31,0,ivory,True)
-          im.save(out+'/attunement.jpg',quality=94,subsampling=0)
-          im.thumbnail((648,810));im.save(out+'/preview.jpg',quality=85)
-          assert Image.open(out+'/attunement.jpg').size==(1080,1350)
+          d.rectangle((33,33,1047,1317),outline=gold,width=2)
+          txt('S O F T 6 0   /   T H E   G O O D B Y E   T H E O R Y',540,72,23,2,gold,True)
+          d.line((90,134,990,134),fill=gold,width=2)
+          txt('Not every',540,175,110,0,plum,True)
+          txt('unfinished goal',540,293,100,0,plum,True)
+          txt('deserves another year.',540,405,76,1,plum,True)
+          d.rectangle((80,535,1000,1047),fill=plum)
+          for num,head,sub,y in [('01','Keep it.','I still want this life.',590),('02','Rewrite it.','I want a different version of it.',741),('03','Release it.','I no longer want what it costs me.',892)]:
+              txt(num,120,y+7,32,2,'#d8b87a')
+              txt(head,210,y,58,0,ivory)
+              txt(sub,214,y+73,32,2,ivory)
+          txt('BEFORE YOU MAKE YOUR 2027 LIST',540,1105,28,2,gold,True)
+          txt('January 1, we are going soft.',540,1165,43,0,plum,True)
+          txt('SOFT60.APP',540,1245,23,2,gold,True)
+          im.save(out+'/goodbye.jpg',quality=94,subsampling=0)
+          im.thumbnail((648,810)); im.save(out+'/preview.jpg',quality=85)
+          assert Image.open(out+'/goodbye.jpg').size==(1080,1350)
           PY
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-28-morning-attunement
-          git commit -m 'media: December 28 morning attunement'
+          git add public-media/2026-12-28-goodbye-goals
+          git commit -m 'media: December 28 goodbye goals'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-28-morning-attunement/attunement.jpg"
-          cmp /tmp/verified public-media/2026-12-28-morning-attunement/attunement.jpg
+          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-28-goodbye-goals/goodbye.jpg"
+          cmp /tmp/verified public-media/2026-12-28-goodbye-goals/goodbye.jpg
           grep -i 'content-type:' /tmp/headers
           echo VERIFIED_MEDIA
