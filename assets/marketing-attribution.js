@@ -47,6 +47,23 @@
     if (dest === 'soft60_site') return 'app_discovery';
     return 'app_entry';
   }
+  // Preserve only validated campaign tags on first-party HTTPS links.
+  // Explicit destination defaults remain when the incoming URL has no campaign.
+  function forwardCampaign(a) {
+    try {
+      var u = new URL(a.getAttribute('href'), location.href);
+      var host = u.hostname.toLowerCase().replace(/^www\./, '');
+      if (u.protocol !== 'https:' || u.port || u.username || u.password ||
+          ['app.frequencyplanner.com', 'soft60.app', 'shaniakhan.com'].indexOf(host) === -1) return;
+      if (!Object.keys(campaign).length) return;
+      allowed.forEach(function (key) {
+        if (campaign[key]) u.searchParams.set(key, campaign[key]);
+        else if (campaign.utm_source || campaign.utm_campaign) u.searchParams.delete(key);
+      });
+      a.setAttribute('href', u.href);
+    } catch (_) {}
+  }
+  document.querySelectorAll('a[href]').forEach(forwardCampaign);
   function capture(event, properties) {
     try {
       if (!window.posthog || !window.posthog.capture) return;
@@ -91,6 +108,7 @@
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a) return;
+    forwardCampaign(a);
     var kind = action(a);
     if (!kind) return;
     capture('marketing_cta_clicked', {cta_kind: kind, destination: destination(a.href)});
