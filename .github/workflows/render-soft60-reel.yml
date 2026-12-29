@@ -1,4 +1,4 @@
-name: Soft60 December 28 Goodbye Theory
+name: Soft60 December 29 One Minute Reset
 on:
   push:
     branches: [social-reel-media]
@@ -21,49 +21,49 @@ jobs:
           for name in dmserifdisplay-v17-3f5fbefc dmserifdisplay-v17-b867c8dc dmsans-v17-713ca32c; do
             git show FETCH_HEAD:assets/fonts/$name.woff2 > /tmp/$name.woff2
           done
+          curl -fLsS --max-time 45 'https://v3b.fal.media/files/b/0ab2fc64/wgQxl3wvwz60CrHqYbs_d_IMG_5173%281%29.jpg' -o /tmp/restore.jpg
           python3 - <<'PY'
-          from PIL import Image, ImageDraw, ImageFont
+          from PIL import Image, ImageDraw, ImageFont, ImageOps
           from fontTools.ttLib import TTFont
           import os
-          out='public-media/2026-12-28-goodbye-goals'
+          out='public-media/2026-12-29-one-minute'
           os.makedirs(out,exist_ok=True)
           names=['dmserifdisplay-v17-3f5fbefc','dmserifdisplay-v17-b867c8dc','dmsans-v17-713ca32c']
           for n in names:
               f=TTFont('/tmp/'+n+'.woff2'); f.flavor=None; f.save('/tmp/'+n+'.ttf')
           def font(n,k=0): return ImageFont.truetype('/tmp/'+names[k]+'.ttf',n)
-          im=Image.new('RGB',(1080,1350),'#f8eedf');d=ImageDraw.Draw(im)
-          plum='#412331'; gold='#a67c45'; ivory='#f8eedf'
-          def txt(s,x,y,n,k=0,c=plum,center=False):
-              f=font(n,k);b=d.textbbox((0,0),s,font=f)
-              if center: x=int(x-(b[2]-b[0])/2)
-              assert x>=58 and x+b[2]<=1022 and y+b[3]<1310,(s,x,b,y)
+          plum='#402333'; gold='#d3b47a'; ivory='#fbf5ea'
+          im=Image.new('RGB',(1080,1350),plum); d=ImageDraw.Draw(im)
+          def txt(s,x,y,n,k=0,c=ivory):
+              f=font(n,k); b=d.textbbox((0,0),s,font=f)
+              assert x>=45 and x+b[2]<=1035 and y+b[3]<1320,(s,x,b,y)
               d.text((x,y),s,font=f,fill=c)
           d.rectangle((33,33,1047,1317),outline=gold,width=2)
-          txt('S O F T 6 0   /   T H E   G O O D B Y E   T H E O R Y',540,72,23,2,gold,True)
-          d.line((90,134,990,134),fill=gold,width=2)
-          txt('Not every',540,175,110,0,plum,True)
-          txt('unfinished goal',540,293,100,0,plum,True)
-          txt('deserves another year.',540,405,76,1,plum,True)
-          d.rectangle((80,535,1000,1047),fill=plum)
-          for num,head,sub,y in [('01','Keep it.','I still want this life.',590),('02','Rewrite it.','I want a different version of it.',741),('03','Release it.','I no longer want what it costs me.',892)]:
-              txt(num,120,y+7,32,2,'#d8b87a')
-              txt(head,210,y,58,0,ivory)
-              txt(sub,214,y+73,32,2,ivory)
-          txt('BEFORE YOU MAKE YOUR 2027 LIST',540,1105,28,2,gold,True)
-          txt('January 1, we are going soft.',540,1165,43,0,plum,True)
-          txt('SOFT60.APP',540,1245,23,2,gold,True)
-          im.save(out+'/goodbye.jpg',quality=94,subsampling=0)
+          txt('S O F T 6 0   /   T H E   D A I L Y   R E S E T',70,74,24,2,gold)
+          d.line((70,130,1010,130),fill=gold,width=2)
+          txt('Before you fix',70,165,99)
+          txt('your entire life,',70,273,91)
+          txt('take one minute back.',70,383,72,1,gold)
+          shot=ImageOps.contain(Image.open('/tmp/restore.jpg').convert('RGB'),(340,690),Image.Resampling.LANCZOS)
+          d.rounded_rectangle((649,525,1010,1242),radius=24,fill='#e9dcc6')
+          im.paste(shot,(649+(361-shot.width)//2,525+(717-shot.height)//2))
+          for num,lines,y in [('01',['Put your phone','face down.'],558),('02',['Let your hands','rest for a moment.'],754),('03',['Choose one thing','to do next.'],950)]:
+              txt(num,70,y,25,2,gold)
+              for i,line in enumerate(lines): txt(line,70,y+41+i*54,44)
+          txt('A little room to return.',70,1175,34,1,gold)
+          txt('RESTORE • SOFT60.APP',70,1258,23,2,gold)
+          im.save(out+'/reset.jpg',quality=94,subsampling=0)
           im.thumbnail((648,810)); im.save(out+'/preview.jpg',quality=85)
-          assert Image.open(out+'/goodbye.jpg').size==(1080,1350)
+          assert Image.open(out+'/reset.jpg').size==(1080,1350)
           PY
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-28-goodbye-goals
-          git commit -m 'media: December 28 goodbye goals'
+          git add public-media/2026-12-29-one-minute
+          git commit -m 'media: December 29 one minute reset'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-28-goodbye-goals/goodbye.jpg"
-          cmp /tmp/verified public-media/2026-12-28-goodbye-goals/goodbye.jpg
+          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-29-one-minute/reset.jpg"
+          cmp /tmp/verified public-media/2026-12-29-one-minute/reset.jpg
           grep -i 'content-type:' /tmp/headers
           echo VERIFIED_MEDIA
