@@ -1,4 +1,4 @@
-name: Soft60 December 29 With Shania
+name: Soft60 December 30 Money Edit
 on:
   push:
     branches: [social-reel-media]
@@ -21,54 +21,55 @@ jobs:
           for name in dmserifdisplay-v17-3f5fbefc dmserifdisplay-v17-b867c8dc dmsans-v17-713ca32c; do
             git show FETCH_HEAD:assets/fonts/$name.woff2 > /tmp/$name.woff2
           done
-          curl -fLsS --max-time 45 'https://v3b.fal.media/files/b/0ab2fc67/GbFU-tGwbVYPBFl8Gx20F_Shania%20Headshot.JPG' -o /tmp/founder.jpg
-          curl -fLsS --max-time 45 'https://v3b.fal.media/files/b/0ab2fc66/aLtlokyXHfKJlQKYSO7E7_IMG_5179%281%29.jpg' -o /tmp/sessions.jpg
+          curl -fLsS --max-time 45 'https://v3b.fal.media/files/b/0ab2fc65/PwbmxXuxYd4RL3iEUdPGr_IMG_5176%281%29.jpg' -o /tmp/money.jpg
           python3 - <<'PY'
           from PIL import Image,ImageDraw,ImageFont,ImageOps
           from fontTools.ttLib import TTFont
           import os
-          out='public-media/2026-12-29-with-shania'
+          out='public-media/2026-12-30-money-edit'
           os.makedirs(out,exist_ok=True)
           names=['dmserifdisplay-v17-3f5fbefc','dmserifdisplay-v17-b867c8dc','dmsans-v17-713ca32c']
           for n in names:
               f=TTFont('/tmp/'+n+'.woff2'); f.flavor=None; f.save('/tmp/'+n+'.ttf')
           def font(n,k=0): return ImageFont.truetype('/tmp/'+names[k]+'.ttf',n)
           plum='#402333'; gold='#BF953F'; ivory='#FBF5EA'; darkgold='#805D1F'
-          im=Image.new('RGB',(1080,1350),ivory); d=ImageDraw.Draw(im)
-          def txt(s,x,y,n,k=0,c=plum):
+          im=Image.new('RGB',(1080,1350),plum); d=ImageDraw.Draw(im)
+          def txt(s,x,y,n,k=0,c=ivory):
               f=font(n,k); b=d.textbbox((0,0),s,font=f)
               assert x>=40 and x+b[2]<=1040 and y+b[3]<1320,(s,b,x,y)
               d.text((x,y),s,font=f,fill=c)
-          d.rectangle((32,32,1048,1318),outline=gold,width=2)
-          txt('S O F T 6 0   /   W I T H   S H A N I A',65,70,25,2,darkgold)
-          d.line((65,126,1015,126),fill=gold,width=2)
-          txt('The best advice',65,153,89)
-          txt('deserves a second',65,251,84)
-          txt('listen.',65,343,96,1,darkgold)
-          portrait=ImageOps.fit(ImageOps.exif_transpose(Image.open('/tmp/founder.jpg')).convert('RGB'),(495,588),Image.Resampling.LANCZOS,centering=(0.5,0.36))
-          im.paste(portrait,(65,475))
-          txt('SHANIA KHAN / FOUNDER',65,1078,23,2,darkgold)
-          txt('60 daily videos',591,470,43)
-          txt('Searchable theories',591,533,34)
-          txt('Live & replays',591,585,39)
-          shot=ImageOps.contain(ImageOps.exif_transpose(Image.open('/tmp/sessions.jpg')).convert('RGB'),(385,400),Image.Resampling.LANCZOS)
-          im.paste(shot,(591+(385-shot.width)//2,652+(400-shot.height)//2))
-          txt('LIVE SESSIONS • APP SCREEN',591,1078,20,2,darkgold)
-          d.line((65,1140,1015,1140),fill=gold,width=2)
-          txt('A little time with me, whenever you need it.',65,1175,42,1)
-          txt('EXPLORE SOFT60.APP',65,1250,24,2,darkgold)
-          im.save(out+'/with-shania.jpg',quality=94,subsampling=0)
+          d.rectangle((30,30,1050,1320),outline=gold,width=2)
+          txt('S O F T 6 0   /   T H E   M O N E Y   E D I T',65,64,25,2,gold)
+          d.line((65,121,1015,121),fill=gold,width=2)
+          txt('Your January',65,144,99)
+          txt('budget starts with',65,248,89)
+          txt('one cancellation.',65,344,91,1,gold)
+          d.rectangle((65,480,595,1120),fill=ivory)
+          for i,(a,b,c) in enumerate([('01','Open your recurring','payments.'),('02','Find one thing you','no longer use.'),('03','Cancel before the','next renewal.')]):
+              y=520+i*188
+              txt(a,95,y,26,2,darkgold)
+              txt(b,95,y+46,37,0,plum)
+              txt(c,95,y+92,37,0,plum)
+              if i<2:d.line((95,y+154,565,y+154),fill=gold,width=1)
+          shot=ImageOps.contain(ImageOps.exif_transpose(Image.open('/tmp/money.jpg')).convert('RGB'),(350,610),Image.Resampling.LANCZOS)
+          im.paste(shot,(640+(350-shot.width)//2,485+(610-shot.height)//2))
+          txt('MONEY PRACTICE',640,1103,23,2,gold)
+          txt('EXISTING APP SCREEN',640,1135,19,2,gold)
+          d.line((65,1184,1015,1184),fill=gold,width=2)
+          txt('Keep more of what you already earn.',65,1205,44,1)
+          txt('SOFT60.APP',65,1273,22,2,gold)
+          im.save(out+'/money-edit.jpg',quality=94,subsampling=0)
           im.thumbnail((648,810)); im.save(out+'/preview.jpg',quality=82)
-          assert Image.open(out+'/with-shania.jpg').size==(1080,1350)
+          assert Image.open(out+'/money-edit.jpg').size==(1080,1350)
           PY
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-29-with-shania
-          git commit -m 'media: December 29 With Shania editorial'
+          git add public-media/2026-12-30-money-edit
+          git commit -m 'media: December 30 money edit editorial'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-29-with-shania/with-shania.jpg"
-          cmp /tmp/verified public-media/2026-12-29-with-shania/with-shania.jpg
+          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-30-money-edit/money-edit.jpg"
+          cmp /tmp/verified public-media/2026-12-30-money-edit/money-edit.jpg
           grep -i 'content-type:' /tmp/headers
           echo VERIFIED_MEDIA
