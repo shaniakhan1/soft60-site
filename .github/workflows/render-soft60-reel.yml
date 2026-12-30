@@ -1,4 +1,4 @@
-name: Soft60 December 29 One Minute Reset
+name: Soft60 December 29 With Shania
 on:
   push:
     branches: [social-reel-media]
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: social-reel-media
-      - name: Render original editorial
+      - name: Render and verify editorial
         shell: bash
         run: |
           set -euo pipefail
@@ -21,49 +21,54 @@ jobs:
           for name in dmserifdisplay-v17-3f5fbefc dmserifdisplay-v17-b867c8dc dmsans-v17-713ca32c; do
             git show FETCH_HEAD:assets/fonts/$name.woff2 > /tmp/$name.woff2
           done
-          curl -fLsS --max-time 45 'https://v3b.fal.media/files/b/0ab2fc64/wgQxl3wvwz60CrHqYbs_d_IMG_5173%281%29.jpg' -o /tmp/restore.jpg
+          curl -fLsS --max-time 45 'https://v3b.fal.media/files/b/0ab2fc67/GbFU-tGwbVYPBFl8Gx20F_Shania%20Headshot.JPG' -o /tmp/founder.jpg
+          curl -fLsS --max-time 45 'https://v3b.fal.media/files/b/0ab2fc66/aLtlokyXHfKJlQKYSO7E7_IMG_5179%281%29.jpg' -o /tmp/sessions.jpg
           python3 - <<'PY'
-          from PIL import Image, ImageDraw, ImageFont, ImageOps
+          from PIL import Image,ImageDraw,ImageFont,ImageOps
           from fontTools.ttLib import TTFont
           import os
-          out='public-media/2026-12-29-one-minute'
+          out='public-media/2026-12-29-with-shania'
           os.makedirs(out,exist_ok=True)
           names=['dmserifdisplay-v17-3f5fbefc','dmserifdisplay-v17-b867c8dc','dmsans-v17-713ca32c']
           for n in names:
               f=TTFont('/tmp/'+n+'.woff2'); f.flavor=None; f.save('/tmp/'+n+'.ttf')
           def font(n,k=0): return ImageFont.truetype('/tmp/'+names[k]+'.ttf',n)
-          plum='#402333'; gold='#d3b47a'; ivory='#fbf5ea'
-          im=Image.new('RGB',(1080,1350),plum); d=ImageDraw.Draw(im)
-          def txt(s,x,y,n,k=0,c=ivory):
+          plum='#402333'; gold='#BF953F'; ivory='#FBF5EA'; darkgold='#805D1F'
+          im=Image.new('RGB',(1080,1350),ivory); d=ImageDraw.Draw(im)
+          def txt(s,x,y,n,k=0,c=plum):
               f=font(n,k); b=d.textbbox((0,0),s,font=f)
-              assert x>=45 and x+b[2]<=1035 and y+b[3]<1320,(s,x,b,y)
+              assert x>=40 and x+b[2]<=1040 and y+b[3]<1320,(s,b,x,y)
               d.text((x,y),s,font=f,fill=c)
-          d.rectangle((33,33,1047,1317),outline=gold,width=2)
-          txt('S O F T 6 0   /   T H E   D A I L Y   R E S E T',70,74,24,2,gold)
-          d.line((70,130,1010,130),fill=gold,width=2)
-          txt('Before you fix',70,165,99)
-          txt('your entire life,',70,273,91)
-          txt('take one minute back.',70,383,72,1,gold)
-          shot=ImageOps.contain(Image.open('/tmp/restore.jpg').convert('RGB'),(340,690),Image.Resampling.LANCZOS)
-          d.rounded_rectangle((649,525,1010,1242),radius=24,fill='#e9dcc6')
-          im.paste(shot,(649+(361-shot.width)//2,525+(717-shot.height)//2))
-          for num,lines,y in [('01',['Put your phone','face down.'],558),('02',['Let your hands','rest for a moment.'],754),('03',['Choose one thing','to do next.'],950)]:
-              txt(num,70,y,25,2,gold)
-              for i,line in enumerate(lines): txt(line,70,y+41+i*54,44)
-          txt('A little room to return.',70,1175,34,1,gold)
-          txt('RESTORE • SOFT60.APP',70,1258,23,2,gold)
-          im.save(out+'/reset.jpg',quality=94,subsampling=0)
-          im.thumbnail((648,810)); im.save(out+'/preview.jpg',quality=85)
-          assert Image.open(out+'/reset.jpg').size==(1080,1350)
+          d.rectangle((32,32,1048,1318),outline=gold,width=2)
+          txt('S O F T 6 0   /   W I T H   S H A N I A',65,70,25,2,darkgold)
+          d.line((65,126,1015,126),fill=gold,width=2)
+          txt('The best advice',65,153,89)
+          txt('deserves a second',65,251,84)
+          txt('listen.',65,343,96,1,darkgold)
+          portrait=ImageOps.fit(ImageOps.exif_transpose(Image.open('/tmp/founder.jpg')).convert('RGB'),(495,588),Image.Resampling.LANCZOS,centering=(0.5,0.36))
+          im.paste(portrait,(65,475))
+          txt('SHANIA KHAN / FOUNDER',65,1078,23,2,darkgold)
+          txt('60 daily videos',591,470,43)
+          txt('Searchable theories',591,533,34)
+          txt('Live & replays',591,585,39)
+          shot=ImageOps.contain(ImageOps.exif_transpose(Image.open('/tmp/sessions.jpg')).convert('RGB'),(385,400),Image.Resampling.LANCZOS)
+          im.paste(shot,(591+(385-shot.width)//2,652+(400-shot.height)//2))
+          txt('LIVE SESSIONS • APP SCREEN',591,1078,20,2,darkgold)
+          d.line((65,1140,1015,1140),fill=gold,width=2)
+          txt('A little time with me, whenever you need it.',65,1175,42,1)
+          txt('EXPLORE SOFT60.APP',65,1250,24,2,darkgold)
+          im.save(out+'/with-shania.jpg',quality=94,subsampling=0)
+          im.thumbnail((648,810)); im.save(out+'/preview.jpg',quality=82)
+          assert Image.open(out+'/with-shania.jpg').size==(1080,1350)
           PY
           git config user.name 'Soft60 Media Automation'
           git config user.email 'actions@users.noreply.github.com'
-          git add public-media/2026-12-29-one-minute
-          git commit -m 'media: December 29 one minute reset'
+          git add public-media/2026-12-29-with-shania
+          git commit -m 'media: December 29 With Shania editorial'
           git push origin HEAD:social-reel-media
           sha=$(git rev-parse HEAD)
           echo "MEDIA_SHA=$sha"
-          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-29-one-minute/reset.jpg"
-          cmp /tmp/verified public-media/2026-12-29-one-minute/reset.jpg
+          curl -fLsS --retry 3 --retry-all-errors --max-time 45 -D /tmp/headers -o /tmp/verified "https://cdn.jsdelivr.net/gh/shaniakhan1/soft60-site@$sha/public-media/2026-12-29-with-shania/with-shania.jpg"
+          cmp /tmp/verified public-media/2026-12-29-with-shania/with-shania.jpg
           grep -i 'content-type:' /tmp/headers
           echo VERIFIED_MEDIA
